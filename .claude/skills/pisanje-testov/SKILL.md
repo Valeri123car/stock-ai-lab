@@ -20,6 +20,8 @@ description: Uporabi, ko pišeš ali popravljaš teste v StockLab (JUnit in Mock
 | endpoint in dostop | `@WebMvcTest` + `@Import(SecurityConfig.class)`, `@MockitoBean JwtDecoder` | `predloga-ControllerTest.java` |
 
 - Ime: `metoda_pogoj_rezultat` (`najdi_tuj_vrne404`).
+- Entitete imajo zaščitene konstruktorje: v testih servisov jih nadomesti z `mock(...)`. Vrednost drugega mocka
+  preberi v spremenljivko **pred** `when(...).thenReturn(...)`, sicer Mockito javi `UnfinishedStubbing`.
 - `BigDecimal` primerjaj z `isEqualByComparingTo("1500.00")`.
 - Pričakovane vrednosti izračunaj ročno in izračun zapiši v komentar.
 - Zagon: `./mvnw -B -ntp test "-Dtest=ImeTesta"`, na koncu vsi brez `StocklabApplicationTests`.
