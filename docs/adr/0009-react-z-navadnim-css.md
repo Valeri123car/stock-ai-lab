@@ -13,7 +13,7 @@ Frontend prikazuje grafe, tabele in obrazce ter komunicira z backendom prek REST
 
 * Interaktivni grafi in stanje (izbrane delnice, obdobje, status eksperimenta) zahtevajo komponentni pristop.
 * Čim manj odvisnosti in orodij za konfiguracijo.
-* Videz je sekundaren, pomembna je jasnost wireframe-ov (`docs/06-wireframes.md`).
+* Videz je sekundaren, pomembna je jasnost wireframe-ov (`docs/06-wireframe.md`).
 
 ## Obravnavane alternative
 

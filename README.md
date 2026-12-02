@@ -41,7 +41,7 @@ Razlogi za posamezne izbire so zapisani v [arhitekturnih odločitvah](docs/adr/R
 | [03 – Podatkovni model](docs/03-podatkovni-model.md) | Entitete in povezave |
 | [04 – Arhitektura in tehnološki sklad](docs/04-arhitektura-in-tehnoloski-sklad.md) | Zgradba sistema in tehnologije |
 | [05 – Uporabniške zgodbe](docs/05-uporabniske-zgodbe.md) | Uporabniške zgodbe s pogoji sprejemljivosti |
-| [06 – Wireframes](docs/06-wireframes.md) | Osnutki ključnih zaslonov |
+| [06 – Wireframes](docs/06-wireframe.md) | Osnutki ključnih zaslonov |
 | [07 – Pregled projekta](docs/07-pregled-projekta.md) | Pregled implementiranih funkcionalnosti ob prevzemu |
 | [Arhitekturne odločitve (ADR)](docs/adr/README.md) | Zakaj smo izbrali posamezne rešitve |
  
@@ -55,6 +55,39 @@ Razlogi za posamezne izbire so zapisani v [arhitekturnih odločitvah](docs/adr/R
 - [x] Zaprt posnetek, odločitev AI agenta in vrednotenje (US-05, US-06, US-07)
 - [ ] Prikaz odločitev z utemeljitvami in graf rasti portfeljev (US-08)
 - [ ] Zgodovina eksperimentov in primerjava modelov (US-09)
+## Agentno programiranje
+
+Projekt je pripravljen za delo s kodirnim agentom **Claude Code**.
+
+### Zagon agenta na projektu
+
+1. Namesti razširitev **Claude Code** za VS Code ali CLI (`npm install -g @anthropic-ai/claude-code`) in se prijavi.
+2. Namesti odvisnosti: `cd frontend && npm ci` (backend jih prenese ob prvem `mvnw`). Potrebni so Java 21+, Node 22+ in Git.
+3. Za MCP strežnik `github` ustvari [fine-grained žeton](https://github.com/settings/personal-access-tokens) samo za branje
+   (Contents, Issues, Pull requests, Actions) in ga shrani v okoljsko spremenljivko. Žetona ne zapisuj v datoteke:
+   ```powershell
+   [Environment]::SetEnvironmentVariable('GITHUB_PAT', '<žeton>', 'User')
+   ```
+   Nato **ponovno zaženi VS Code**. MCP `playwright` uporablja Microsoft Edge in žetona ne potrebuje.
+4. Odpri korensko mapo projekta in zaženi Claude Code (v CLI: `claude`). Ob prvem zagonu potrdi zaupanje mapi in
+   oba MCP strežnika. Stanje povezave preveriš z `/mcp`.
+
+Konfiguracija `playwright` v `.mcp.json` je za Windows (`cmd /c npx`); na Linuxu ali macOS je ukaz `npx`.
+
+### Datoteke za agenta
+
+| Pot | Vsebina |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | ukazi, struktura, konvencije, prepovedi in varnostne omejitve |
+| [`CLAUDE.md`](CLAUDE.md) | uvozi `AGENTS.md` |
+| [`.claude/skills/`](.claude/skills/) | `nov-api-endpoint`, `pisanje-testov` (s predlogo testa), `pisanje-adr` |
+| [`.claude/settings.json`](.claude/settings.json) | prepovedana branja in ukazi, potrditve, registracija hookov |
+| [`.claude/hooks/`](.claude/hooks/) | lint po urejanju, blokada nevarnih ukazov; testi: `node --test .claude/hooks/hooks.test.mjs` |
+| [`.mcp.json`](.mcp.json) | MCP strežnika `github` (samo branje) in `playwright` |
+| [`docs/specs/`](docs/specs/) | specifikacije funkcionalnosti: `spec.md`, `plan.md`, `tasks.md` |
+| [`docs/adr/`](docs/adr/README.md) | arhitekturne odločitve in predloga |
+| [`.env.example`](.env.example), [`frontend/.env.example`](frontend/.env.example) | predlogi okoljskih datotek brez skrivnosti |
+
 ## CI/CD cevovod
 
 Workflow [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) se sproži ob vsakem pull requestu v `main` in ob vsakem pushu na `main`.
@@ -79,7 +112,7 @@ Odvisnosti se predpomnijo (`actions/setup-java` → `~/.m2`, `actions/setup-node
 
 Na Renderju so nastavljene spremenljivke `DB_URL`, `DB_USER`, `DB_PASSWORD`, `APP_ENCRYPTION_KEY`, `SUPABASE_URL` in `CORS_ALLOWED_ORIGINS=https://valeri123car.github.io`.
 
-Lokalno: `cd backend && .\mvnw.cmd checkstyle:check test` ter `cd frontend && npm run lint && npm run coverage`.
+Lokalno: `cd backend && .\mvnw.cmd checkstyle:check test "-Dtest=!StocklabApplicationTests"` ter `cd frontend && npm run lint && npm run coverage`.
 
 ## Struktura repozitorija
  
@@ -100,6 +133,7 @@ stock-ai-lab/
 │   └── clean/                       očiščene cene in poročilo (NI v gitu)
 ├── scripts/                         Python skripte za uvoz podatkov
 ├── docs/                            dokumentacija, wireframes in ADR
+├── AGENTS.md, .claude/, .mcp.json   priprava za kodirnega agenta
 ├── .env.example                     predloga za .env (v gitu)
 └── .env                             DATABASE_URL za Python skripte (NI v gitu)
 ```
@@ -160,9 +194,8 @@ Po namestitvi **zapri in ponovno odpri VS Code**, da terminal vidi nove programe
 V terminalu VS Code (v mapi, ki si jo ustvaril):
  
 ```powershell
-git clone https://github.com/TilenBrunec/stock-ai-lab.git
+git clone https://github.com/Valeri123car/stock-ai-lab.git
 cd stock-ai-lab
-git checkout development
 ```
  
 V VS Code zdaj odpri mapo `stock-ai-lab` (**File → Open Folder → stock-ai-lab**).
@@ -525,42 +558,30 @@ Seznam modelov je v `backend/src/main/resources/db/migration/R__llm_modeli.sql`.
 ## Razvoj
  
 ### Veje
- 
+
 ```
-main          ← samo delujoča koda, zaščitena (samo prek PR)
- └─ development   ← integracija (privzeta veja), sem se mergajo feature veje
-     ├─ feat/<issue>-<opis>      nova funkcionalnost   (feat/6-import-db)
-     ├─ feat/us-<nn>-<opis>      sklop issuejev ene zgodbe (feat/us-02-openrouter-key)
-     ├─ fix/<issue>-<opis>       popravek
-     ├─ docs/<issue>-<opis>      dokumentacija         (docs/8-import-readme)
-     └─ test/<issue>-<opis>      testi
+main          ← zaščitena, spremembe samo prek pull requesta z zelenim cevovodom
+ ├─ feat/<opis>      nova funkcionalnost
+ ├─ fix/<opis>       popravek
+ ├─ docs/<opis>      dokumentacija
+ ├─ test/<opis>      testi
+ └─ chore/<opis>     orodja in nastavitve
 ```
- 
-Ena veja je praviloma en issue. Manjše issueje iste uporabniške zgodbe lahko združiš v eno vejo, pri čemer ima vsak commit svojo številko issueja.
- 
+
 ### Potek dela
- 
+
 ```bash
-git checkout development
+git checkout main
 git pull
-git checkout -b feat/<issue>-<opis>
+git checkout -b feat/<opis>
 # ... delo, sproti majhni commiti ...
-git push -u origin feat/<issue>-<opis>
+git push -u origin feat/<opis>
 ```
- 
-1. Na Project boardu prestavi issue v **Doing**.
-2. Odpri PR **v `development`** z opisom sprememb in `Closes #<issue>` (pri sklopu za vsak issue svojo vrstico). Preveri, da je **base `development`**.
-3. Preveri pogoje sprejemljivosti iz uporabniške zgodbe, nato merge (merge commit) in izbriši vejo.
-4. Issue prestavi v **Done**, če se ni zaprl sam.
-Ko je sklop funkcionalnosti končan in deluje, gre PR **`development → main`**. Veje `development` se ne briše. Po mergu uskladi `development` z `main`:
- 
-```bash
-git checkout development
-git pull
-git merge --ff-only origin/main
-git push
-```
- 
+
+1. Odpri PR **v `main`** z opisom sprememb.
+2. Preveri pogoje sprejemljivosti iz uporabniške zgodbe in počakaj na zelene preverbe `lint`, `build`, `test`.
+3. PR ročno preglej, nato merge in izbriši vejo.
+
 ### Commit sporočila
  
 [Conventional Commits](https://www.conventionalcommits.org/) s številko issueja:

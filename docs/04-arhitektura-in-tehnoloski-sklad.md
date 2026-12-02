@@ -15,7 +15,7 @@ Sistem je zasnovan kot večslojna spletna aplikacija z ločenim sprednjim in zad
 ### Komunikacija med deli sistema
 
 - **Frontend <-> Backend:** REST API preko HTTPS (JSON format).
-- **Backend <-> LLM API:** REST kliki na zunanje API-je (npr. OpenAI) ali lokalne modele.
+- **Backend <-> LLM API:** REST klici na OpenRouter z uporabnikovim ključem.
 - **Backend <-> Baza podatkov:** Spring Data JPA / JDBC povezava do Supabase PostgreSQL baze.
 
 ---
@@ -28,7 +28,7 @@ Uporabljena je relacijska baza **PostgreSQL** na platformi **Supabase**. Finanč
 
 ### Upravljanje uporabnikov in avtentikacija
 
-Sistem **nima registracije in prijave** (javno raziskovalno orodje). Vsi obiskovalci imajo takojšen dostop do vseh funkcionalnosti. Nastavitve in API ključi se upravljajo preko okoljskih spremenljivk (`.env`).
+Prijava je mogoča z Google računom prek Supabase Auth; backend preverja JWT ([ADR 0004](adr/0004-supabase-auth-z-google-prijavo-in-jwt.md)). Pregled instrumentov je javen, eksperimenti zahtevajo prijavo. Vsak raziskovalec shrani svoj OpenRouter ključ, ki je v bazi šifriran ([ADR 0006](adr/0006-openrouter-za-dostop-do-llm.md)).
 
 ---
 
@@ -55,11 +55,11 @@ graph TD
 
 | Sklop               | Tehnologija / Orodje                      | Opis                                                 |
 | ------------------- | ----------------------------------------- | ---------------------------------------------------- |
-| **Frontend**        | React, TypeScript, Tailwind CSS, Recharts | Interaktivni grafi in pregleden uporabniški vmesnik. |
+| **Frontend**        | React, TypeScript, Vite, navaden CSS, ECharts | Interaktivni grafi in pregleden uporabniški vmesnik. |
 | **Backend**         | Java 21, Spring Boot, Spring Data JPA     | Večslojna struktura za poslovno logiko in API.       |
 | **Podatkovna baza** | Supabase (PostgreSQL)                     | Relacijska baza za uvožene cene, agente in napovedi. |
 | **Podatki**         | Yahoo Finance (YFinance API / CSV)        | Enkratni uvoz zgodovinskih tečajev v bazo.           |
-| **Avtentikacija**   | _Brez (Javni dostop)_                     | Dostop brez sej in uporabniških računov.             |
+| **Avtentikacija**   | Supabase Auth (Google), JWT                    | Backend preverja žetone kot OAuth2 Resource Server.             |
 | **Lokalni razvoj**  | Maven, Node.js / Vite                     | Enostaven lokalni zagon sprednjega in zadnjega dela. |
 
 ---
@@ -69,7 +69,7 @@ graph TD
 1. **Spring Boot (Layered Architecture):** Ločitev Controller-Service-Repository omogoča čisto logiko in enostavno vzdrževanje.
 2. **Lokalno shranjeni podatki v bazi:** Enkratni uvoz odpravi odvisnost od zunanjih finančnih API-jev med izvajanjem eksperimentov.
 3. **Supabase (PostgreSQL):** Omogoča hitro relacijsko poizvedovanje po cenah ter shranjevanje portfeljev v `JSON` formatu.
-4. **Brez avtentikacije:** Poenostavi sistem in omogoča takojšnjo uporabo.
+4. **Prijava z Google:** Ščiti eksperimente, ki porabljajo plačljive LLM kredite.
 
 ---
 

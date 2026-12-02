@@ -16,12 +16,12 @@
 |---|---|---|---|
 | F1 | Pregled instrumentov in grafov cen | MVP | ✅ implementirano |
 | F2 | Uvoz cenovnih serij | MVP (poenostavljeno s skriptami) | ✅ implementirano |
-| F3 | Prijava z Google računom | MVP | načrtovano |
-| F4 | Upravljanje lastnega OpenRouter API ključa | MVP | načrtovano |
-| F5 | Konfiguracija eksperimenta | MVP | načrtovano |
-| F6 | Zaprt in anonimiziran posnetek podatkov | MVP | načrtovano |
-| F7 | Odločitev AI agenta in utemeljitev | MVP | načrtovano |
-| F8 | Vrednotenje uspešnosti odločitev | MVP | načrtovano |
+| F3 | Prijava z Google računom | MVP | ✅ implementirano |
+| F4 | Upravljanje lastnega OpenRouter API ključa | MVP | ✅ implementirano |
+| F5 | Konfiguracija eksperimenta | MVP | ✅ implementirano |
+| F6 | Zaprt in anonimiziran posnetek podatkov | MVP | ✅ implementirano |
+| F7 | Odločitev AI agenta in utemeljitev | MVP | ✅ implementirano |
+| F8 | Vrednotenje uspešnosti odločitev | MVP | ✅ implementirano |
 | F9 | Rezultati in primerjava modelov | MVP | načrtovano |
 | F10 | Primerjava z benchmark strategijami | razširitev | – |
 | F11 | Javni katalog eksperimentov | razširitev | – |
