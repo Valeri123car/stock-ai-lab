@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import PrijavaZEposto from './PrijavaZEposto';
 import './Header.css';
 
 export default function Header() {
@@ -29,7 +30,10 @@ export default function Header() {
             <button onClick={signOut}>Odjava</button>
           </>
         ) : (
-          <button onClick={signIn}>Prijava z Google</button>
+          <>
+            <button onClick={signIn}>Prijava z Google</button>
+            <PrijavaZEposto />
+          </>
         )}
       </div>
     </header>
