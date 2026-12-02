@@ -46,6 +46,14 @@ describe('grafPortfeljev', () => {
     expect(option.series[1].markLine).toBeUndefined();
   });
 
+  it('referenčna črta ima oznako znotraj grafa, da ni odrezana', () => {
+    expect(option.series[0].markLine?.label).toEqual({ formatter: 'kapital', position: 'insideEndTop' });
+  });
+
+  it('os vrednosti je v slovenskem zapisu z evri', () => {
+    expect(option.yAxis.axisLabel.formatter(17000).replace(/\s/g, ' ')).toBe('17.000 €');
+  });
+
   it('vrednosti v namigu so v evrih', () => {
     // sl-SI loči tisočice šele od petih števk
     expect(option.tooltip.valueFormatter(15000).replace(/\s/g, ' ')).toBe('15.000,00 €');

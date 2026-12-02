@@ -13,7 +13,7 @@ export function grafPortfeljev(zagoni: ZagonRezultat[], kapital: number) {
     legend: { data: zagoni.map((z) => z.model), top: 0, type: 'scroll' },
     tooltip: { trigger: 'axis', valueFormatter: (v: number) => eur(v) },
     xAxis: { type: 'time' },
-    yAxis: { type: 'value', scale: true },
+    yAxis: { type: 'value', scale: true, axisLabel: { formatter: (v: number) => `${v.toLocaleString('sl-SI')} €` } },
     dataZoom: [{ type: 'inside' }, { type: 'slider', height: 20, bottom: 10 }],
     series: zagoni.map((z, i) => ({
       type: 'line',
@@ -22,7 +22,13 @@ export function grafPortfeljev(zagoni: ZagonRezultat[], kapital: number) {
       lineStyle: { width: 1.5 },
       data: z.vrednosti.map((v) => [v.datum, v.vrednost]),
       markLine: i === 0
-        ? { silent: true, symbol: 'none', lineStyle: { type: 'dashed', color: '#999' }, data: [{ yAxis: kapital }] }
+        ? {
+            silent: true,
+            symbol: 'none',
+            lineStyle: { type: 'dashed', color: '#999' },
+            label: { formatter: 'kapital', position: 'insideEndTop' },
+            data: [{ yAxis: kapital }],
+          }
         : undefined,
     })),
   };
