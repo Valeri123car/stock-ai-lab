@@ -39,6 +39,9 @@ Preden narediš commit ali rečeš, da je delo končano, **sam poženi** in prev
 1. backend (če si spremenil `backend/`): `checkstyle:check` in teste,
 2. frontend (če si spremenil `frontend/`): `npm run lint`, `npm test`, `npm run build`.
 
+Spremembo vmesnika preveri še v brskalniku (MCP `playwright`). Napako, ki jo najdeš med klikanjem, pred popravkom
+reproduciraj brez interakcije (vlečenje po grafu spremeni povečavo). Posnetkov zaslona ne puščaj v korenu repozitorija.
+
 Če kaj pade, popravi vzrok. Pravil linta, testov in preverjanj ne izklapljaj, da bi bil izpis zelen.
 
 Hook po urejanju preveri vsako vmesno stanje: uvoz in njegovo uporabo dodaj v istem urejanju (ali najprej uporabo),
