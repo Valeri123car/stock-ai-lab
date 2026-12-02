@@ -55,6 +55,7 @@ Razlogi za posamezne izbire so zapisani v [arhitekturnih odločitvah](docs/adr/R
 - [x] Zaprt posnetek, odločitev AI agenta in vrednotenje (US-05, US-06, US-07)
 - [x] Prikaz odločitev z utemeljitvami in graf rasti portfeljev (US-08)
 - [ ] Zgodovina eksperimentov in primerjava modelov (US-09)
+
 ## Agentno programiranje
 
 Projekt je pripravljen za delo s kodirnim agentom **Claude Code**.
@@ -72,7 +73,9 @@ Projekt je pripravljen za delo s kodirnim agentom **Claude Code**.
 4. Odpri korensko mapo projekta in zaženi Claude Code (v CLI: `claude`). Ob prvem zagonu potrdi zaupanje mapi in
    oba MCP strežnika. Stanje povezave preveriš z `/mcp`.
 
-Konfiguracija `playwright` v `.mcp.json` je za Windows (`cmd /c npx`); na Linuxu ali macOS je ukaz `npx`.
+Konfiguracija `playwright` v `.mcp.json` je za Windows (`cmd /c npx`, brskalnik Edge). Na Linuxu ali macOS datoteke
+ne spreminjaj, temveč dodaj lokalno nadomestitev:
+`claude mcp add --scope local playwright -- npx -y @playwright/mcp@0.0.86 --isolated --browser chromium`.
 
 ### Datoteke za agenta
 

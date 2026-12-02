@@ -54,7 +54,7 @@ sicer javi neuporabljen uvoz.
 | `backend/src/main/java/com/example/stocklab/` | `controller/`, `service/`, `repository/`, `model/`, `dto/`, `config/` |
 | `backend/src/main/resources/db/migration/` | Flyway migracije `V<n>__opis.sql`, `R__llm_modeli.sql` (seznam modelov) |
 | `backend/src/test/java/` | JUnit 5, MockMvc, Mockito, AssertJ |
-| `frontend/src/` | `pages/`, `components/`, `hooks/`, `api/client.ts`, `types/types.ts`, `utils/` |
+| `frontend/src/` | `pages/`, `components/`, `hooks/`, `config/`, `api/client.ts`, `types/types.ts`, `utils/` |
 | `scripts/`, `data/tickers.csv` | uvoz cen (yfinance → CSV → baza) |
 | `docs/` | dokumentacija, ADR, specifikacije |
 | `.github/workflows/ci-cd.yml` | CI/CD: lint, build, test, deploy |
@@ -114,11 +114,12 @@ uporabnika, razen če je izrecno rekel, da nadaljuj brez njega.
 Nastavljene so v `.claude/settings.json` in `.claude/hooks/`:
 
 - **Zavrnjeno branje:** `.env`, `.env.local` in druge `.env.*` datoteke z vrednostmi (`.env.example` je dovoljen),
-  `application-local.properties`, zasebni ključi (`*.pem`, `*.key`, `*.p12`, `id_rsa*`, `id_ed25519*`).
+  `application-local.properties`, zasebni ključi v projektni mapi (`*.pem`, `*.key`, `*.p12`, `id_rsa*`,
+  `id_ed25519*`). Ključev zunaj projekta (npr. `~/.ssh/`) ta pravila ne pokrivajo: tja ne posegaj.
 - **Zavrnjeni ukazi:** rekurzivno prisilno brisanje (`rm -rf`, `Remove-Item -Recurse -Force`), `git push --force`
   (tudi `-f` in `+veja`), `git reset --hard`, `git clean -f`.
 - **Potrditev uporabnika:** urejanje migracij, workflowov, lint pravil, konfiguracije okolja in nastavitev agenta;
-  `git push` in `gh pr merge`.
+  `gh pr merge`. Za navaden `git push` posebnega pravila ni; veljajo dovoljenja izbranega načina.
 - **Hook po urejanju:** `.claude/hooks/lint-po-urejanju.mjs` za spremenjeno datoteko požene oxlint (frontend)
   ali Checkstyle (backend) in kršitve vrne agentu.
 
