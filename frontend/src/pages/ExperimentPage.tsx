@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
+import RezultatiEksperimenta from '../components/RezultatiEksperimenta';
 import { useAuth } from '../hooks/useAuth';
-import type { Experiment, Status } from '../types/types';
+import type { Experiment, ExperimentResults, Status } from '../types/types';
 import { barva, eur, odstotek, zasluzekText } from '../utils/format';
+import { razvrstiPoDonosu } from '../utils/rezultati';
 import './Experiment.css';
 
 const STATUS: Record<Status, string> = {
@@ -15,13 +17,15 @@ const STATUS: Record<Status, string> = {
 
 const OSVEZEVANJE_MS = 3000;
 
-/** #67: podrobnosti eksperimenta, zagon in spremljanje statusa. Podrobne odločitve pridejo v #69. */
+/** #67: podrobnosti eksperimenta, zagon in spremljanje statusa; po zaključku rezultati (US-08). */
 export default function ExperimentPage() {
   const { id } = useParams();
   const { me } = useAuth();
   const [exp, setExp] = useState<Experiment | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [zaganjam, setZaganjam] = useState(false);
+  const [rezultati, setRezultati] = useState<ExperimentResults | null>(null);
+  const [napakaRezultatov, setNapakaRezultatov] = useState<string | null>(null);
 
   const nalozi = useCallback(() => {
     api.experiment(Number(id))
@@ -37,6 +41,14 @@ export default function ExperimentPage() {
     const t = setInterval(nalozi, OSVEZEVANJE_MS);
     return () => clearInterval(t);
   }, [exp?.status, nalozi]);
+
+  // odločitve in krivulje preberemo enkrat, ko je eksperiment zaključen
+  useEffect(() => {
+    if (exp?.status !== 'KONCANO') return;
+    api.experimentResults(Number(id))
+      .then(r => { setRezultati(r); setNapakaRezultatov(null); })
+      .catch(e => setNapakaRezultatov(e.message));
+  }, [id, exp?.status]);
 
   async function zazeni() {
     setZaganjam(true);
@@ -108,7 +120,7 @@ export default function ExperimentPage() {
             </tr>
           </thead>
           <tbody>
-            {exp.zagoni.map(z => (
+            {razvrstiPoDonosu(exp.zagoni).map(z => (
               <tr key={z.id}>
                 <td>
                   {z.model}{' '}
@@ -133,6 +145,9 @@ export default function ExperimentPage() {
           </tbody>
         </table>
       </section>
+
+      {napakaRezultatov && <p className="exp__error">Rezultatov ni mogoče naložiti: {napakaRezultatov}</p>}
+      {rezultati?.eksperimentId === exp.id && <RezultatiEksperimenta rezultati={rezultati} />}
 
       <section className="exp__card">
         <h2>Parametri</h2>
