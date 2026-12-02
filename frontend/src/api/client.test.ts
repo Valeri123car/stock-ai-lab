@@ -100,6 +100,17 @@ describe('api client', () => {
     expect(napaka.napake).toEqual({});
   });
 
+  it('rezultate eksperimenta bere z GET /results', async () => {
+    fetchMock.mockResolvedValue(odgovor(200, { eksperimentId: 5, kapital: 1000, zagoni: [] }));
+
+    const res = await api.experimentResults(5);
+
+    const url = fetchMock.mock.calls[0][0] as URL;
+    expect(url.toString()).toBe('http://api.test/api/experiments/5/results');
+    expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe('GET');
+    expect(res.zagoni).toEqual([]);
+  });
+
   it('pri 204 vrne undefined', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
 

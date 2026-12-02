@@ -3,6 +3,7 @@ import type {
   CreateExperimentRequest,
   DateRange,
   Experiment,
+  ExperimentResults,
   ExperimentSummary,
   LlmModel,
   Me,
@@ -86,4 +87,5 @@ export const api = {
   experiments: () => request<ExperimentSummary[]>('GET', '/api/experiments'),
   experiment: (id: number) => request<Experiment>('GET', `/api/experiments/${id}`),
   runExperiment: (id: number) => request<Experiment>('POST', `/api/experiments/${id}/run`),
+  experimentResults: (id: number) => request<ExperimentResults>('GET', `/api/experiments/${id}/results`),
 };
