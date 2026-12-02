@@ -64,7 +64,7 @@
 
 ## Out of Scope (izven obsega)
 
-- **Lastna registracija z geslom:** prijava je mogoča samo z Google računom.
+- **Lastna registracija z geslom:** v aplikaciji se ni mogoče registrirati. Prijava je z Google računom; testne račune z e-pošto in geslom ustvari skrbnik v Supabase ([ADR 0011](adr/0011-prijava-z-e-posto-za-testne-racune.md)).
 - **Plačevanje stroškov LLM klicev:** vsak raziskovalec uporablja svoj OpenRouter ključ in sam krije stroške.
 - **Trgovanje z realnim denarjem ali povezava z borznimi posredniki:** aplikacija ne izvaja pravih transakcij.
 - **Podatki v realnem času:** baza vsebuje samo zgodovinske dnevne cene.
