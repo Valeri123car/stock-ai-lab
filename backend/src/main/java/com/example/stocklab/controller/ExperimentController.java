@@ -3,8 +3,10 @@ package com.example.stocklab.controller;
 import com.example.stocklab.dto.CreateExperimentRequest;
 import com.example.stocklab.dto.ExperimentDto;
 import com.example.stocklab.dto.ExperimentSummaryDto;
+import com.example.stocklab.dto.RezultatiDto;
 import com.example.stocklab.service.ExperimentRunner;
 import com.example.stocklab.service.ExperimentService;
+import com.example.stocklab.service.RezultatiService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -20,9 +22,13 @@ public class ExperimentController {
     private final ExperimentService experimentService;
     private final ExperimentRunner experimentRunner;
 
-    public ExperimentController(ExperimentService experimentService, ExperimentRunner experimentRunner) {
+    private final RezultatiService rezultatiService;
+
+    public ExperimentController(ExperimentService experimentService, ExperimentRunner experimentRunner,
+                                RezultatiService rezultatiService) {
         this.experimentService = experimentService;
         this.experimentRunner = experimentRunner;
+        this.rezultatiService = rezultatiService;
     }
 
     @PostMapping
@@ -39,6 +45,12 @@ public class ExperimentController {
     @GetMapping("/{id}")
     public ExperimentDto najdi(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
         return experimentService.najdi(jwt, id);
+    }
+
+    /** US-08: odločitve z utemeljitvami, razkriti instrumenti in krivulje portfeljev. */
+    @GetMapping("/{id}/results")
+    public RezultatiDto results(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        return rezultatiService.rezultati(jwt, id);
     }
 
     /** #64: zagon v ozadju. Vrne 202 takoj; frontend nato osvežuje GET /{id}. */
