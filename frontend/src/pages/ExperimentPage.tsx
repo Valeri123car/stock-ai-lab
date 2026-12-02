@@ -25,7 +25,7 @@ export default function ExperimentPage() {
   const [error, setError] = useState<string | null>(null);
   const [zaganjam, setZaganjam] = useState(false);
   const [rezultati, setRezultati] = useState<ExperimentResults | null>(null);
-  const [napakaRezultatov, setNapakaRezultatov] = useState<string | null>(null);
+  const [napakaRezultatov, setNapakaRezultatov] = useState<{ id: number; sporocilo: string } | null>(null);
 
   const nalozi = useCallback(() => {
     api.experiment(Number(id))
@@ -42,13 +42,16 @@ export default function ExperimentPage() {
     return () => clearInterval(t);
   }, [exp?.status, nalozi]);
 
-  // odločitve in krivulje preberemo enkrat, ko je eksperiment zaključen
+  // odločitve in krivulje preberemo enkrat, ko je eksperiment iz naslova zaključen
+  const zakljucen = exp?.id === Number(id) && exp.status === 'KONCANO';
   useEffect(() => {
-    if (exp?.status !== 'KONCANO') return;
+    if (!zakljucen) return;
+    let preklicano = false;   // zakasnel odgovor za prejšnji eksperiment zavržemo
     api.experimentResults(Number(id))
-      .then(r => { setRezultati(r); setNapakaRezultatov(null); })
-      .catch(e => setNapakaRezultatov(e.message));
-  }, [id, exp?.status]);
+      .then(r => { if (!preklicano) { setRezultati(r); setNapakaRezultatov(null); } })
+      .catch(e => { if (!preklicano) setNapakaRezultatov({ id: Number(id), sporocilo: e.message }); });
+    return () => { preklicano = true; };
+  }, [id, zakljucen]);
 
   async function zazeni() {
     setZaganjam(true);
@@ -146,7 +149,9 @@ export default function ExperimentPage() {
         </table>
       </section>
 
-      {napakaRezultatov && <p className="exp__error">Rezultatov ni mogoče naložiti: {napakaRezultatov}</p>}
+      {napakaRezultatov?.id === exp.id && (
+        <p className="exp__error">Rezultatov ni mogoče naložiti: {napakaRezultatov.sporocilo}</p>
+      )}
       {rezultati?.eksperimentId === exp.id && <RezultatiEksperimenta rezultati={rezultati} />}
 
       <section className="exp__card">
