@@ -29,3 +29,10 @@ data/clean/
 
 .venv/
 __pycache__/
+# Claude Code in MCP
+.claude/settings.local.json
+.playwright-mcp/
+
+# okoljske datoteke z vrednostmi (predloge .env.example so v gitu)
+.env.*
+!.env.example
