@@ -2,9 +2,11 @@ package com.example.stocklab.controller;
 
 import com.example.stocklab.config.SecurityConfig;
 import com.example.stocklab.dto.ExperimentDto;
+import com.example.stocklab.dto.RezultatiDto;
 import com.example.stocklab.service.ExperimentRunner;
 import com.example.stocklab.service.ExperimentService;
 import com.example.stocklab.service.NeveljavniPodatkiException;
+import com.example.stocklab.service.RezultatiService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -31,6 +33,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ExperimentController.class)
@@ -48,6 +51,7 @@ class ExperimentControllerTest {
 
     @MockitoBean ExperimentService experimentService;
     @MockitoBean ExperimentRunner experimentRunner;
+    @MockitoBean RezultatiService rezultatiService;
     @MockitoBean JwtDecoder jwtDecoder;
 
     static ExperimentDto dto(String status) {
@@ -126,5 +130,52 @@ class ExperimentControllerTest {
                 .andExpect(status().isConflict());
 
         verify(experimentRunner, never()).izvedi(any(), any());
+    }
+
+    @Test
+    void results_brezZetona_vrne401() throws Exception {
+        mvc.perform(get("/api/experiments/5/results")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void results_lasten_vrne200ZOdlocitvamiInKrivuljo() throws Exception {
+        var odlocitev = new RezultatiDto.OdlocitevDto(1L, "S042", "AAPL", "Apple Inc.", "KUPI", "raste",
+                new BigDecimal("50.00"), true);
+        var vrednost = new RezultatiDto.VrednostDto(LocalDate.of(2018, 1, 2), new BigDecimal("10000.00"));
+        when(rezultatiService.rezultati(any(), eq(5L))).thenReturn(new RezultatiDto(5L, new BigDecimal("10000.00"),
+                List.of(new RezultatiDto.ZagonRezultatDto(10L, "Gemma", new BigDecimal("50.00"),
+                        List.of(odlocitev), List.of(vrednost)))));
+
+        mvc.perform(get("/api/experiments/5/results").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.zagoni[0].odlocitve[0].ticker").value("AAPL"))
+                .andExpect(jsonPath("$.zagoni[0].odlocitve[0].oznaka").value("S042"))
+                .andExpect(jsonPath("$.zagoni[0].odlocitve[0].utemeljitev").value("raste"))
+                .andExpect(jsonPath("$.zagoni[0].vrednosti[0].datum").value("2018-01-02"));
+    }
+
+    @Test
+    void results_tuj_vrne404() throws Exception {
+        when(rezultatiService.rezultati(any(), eq(99L)))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        mvc.perform(get("/api/experiments/99/results").with(jwt()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void results_nezakljucen_vrne409() throws Exception {
+        when(rezultatiService.rezultati(any(), eq(5L)))
+                .thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "Eksperiment še ni zaključen"));
+
+        mvc.perform(get("/api/experiments/5/results").with(jwt()))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void results_urejanje_niMogoce() throws Exception {
+        mvc.perform(put("/api/experiments/5/results").with(jwt())
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isMethodNotAllowed());
     }
 }

@@ -20,6 +20,8 @@ description: Uporabi, ko pišeš ali popravljaš teste v StockLab (JUnit in Mock
 | endpoint in dostop | `@WebMvcTest` + `@Import(SecurityConfig.class)`, `@MockitoBean JwtDecoder` | `predloga-ControllerTest.java` |
 
 - Ime: `metoda_pogoj_rezultat` (`najdi_tuj_vrne404`).
+- Entitete imajo zaščitene konstruktorje: v testih servisov jih nadomesti z `mock(...)`. Vrednost drugega mocka
+  preberi v spremenljivko **pred** `when(...).thenReturn(...)`, sicer Mockito javi `UnfinishedStubbing`.
 - `BigDecimal` primerjaj z `isEqualByComparingTo("1500.00")`.
 - Pričakovane vrednosti izračunaj ročno in izračun zapiši v komentar.
 - Zagon: `./mvnw -B -ntp test "-Dtest=ImeTesta"`, na koncu vsi brez `StocklabApplicationTests`.
@@ -29,7 +31,8 @@ description: Uporabi, ko pišeš ali popravljaš teste v StockLab (JUnit in Mock
 - Vitest teče v okolju `node` in zajame samo `*.test.ts`. Komponent ne testiramo z DOM-om: logiko za prikaz
   (razvrščanje, oblikovanje, priprava podatkov za graf) izloči v `utils/*.ts` in testiraj tam.
 - API klient: `vi.mock('../config/supabase')` in `vi.stubGlobal('fetch', ...)`, vzor `api/client.test.ts`.
-- `sl-SI` vstavi nedeljive presledke: pred primerjavo `s.replace(/\s/g, ' ')`.
+- `sl-SI` vstavi nedeljive presledke: pred primerjavo `s.replace(/\s/g, ' ')`. Tisočice loči šele od petih števk
+  (`1500,00 €`, a `15.000,00 €`).
 - Zagon: `npm test`, na koncu `npm run coverage`.
 
 ## Česa ne delaj

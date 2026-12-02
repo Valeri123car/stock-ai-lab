@@ -16,7 +16,7 @@ Funkcionalnosti (F1–F15) so opisane v [02 – Funkcionalnosti in obseg](02-fun
 | US-05 | Zaprt in anonimiziran posnetek podatkov | F6 | MVP | ✅ implementirano |
 | US-06 | Odločitev in utemeljitev agenta | F7 | MVP | ✅ implementirano |
 | US-07 | Vrednotenje uspešnosti odločitev | F8 | MVP | ✅ implementirano |
-| US-08 | Rezultati eksperimenta | F9 | MVP | načrtovano |
+| US-08 | Rezultati eksperimenta | F9 | MVP | ✅ implementirano |
 | US-09 | Primerjava modelov | F9 | MVP | načrtovano |
 | US-10 | Primerjava z benchmark strategijami | F10 | razširitev | – |
 | US-11 | Javni katalog eksperimentov | F11 | razširitev | – |
@@ -134,7 +134,7 @@ Kot raziskovalec želim vedeti, koliko bi odločitve modela v resnici zaslužile
 - Če na določen dan ni cene, se uporabi zadnja znana cena.
 - Izračun za preprost primer (1 instrument, znani ceni) se ujema z ročnim izračunom (unit test).
 
-## US-08 – Rezultati eksperimenta
+## US-08 – Rezultati eksperimenta ✅
 **Funkcionalnost:** F9 | **Vloga:** Raziskovalec
 
 Kot raziskovalec želim na enem mestu videti odločitve, utemeljitve in uspešnost vseh modelov v eksperimentu.

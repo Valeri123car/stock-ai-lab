@@ -71,6 +71,32 @@ export interface Experiment {
   zagoni: Zagon[];
 }
 
+/** US-08: rezultati zaključenega eksperimenta. */
+export interface OdlocitevRezultat {
+  stockId: number;
+  oznaka: string | null;     // anonimna oznaka, ki jo je videl model
+  ticker: string;
+  ime: string;
+  odlocitev: 'KUPI' | 'NE_KUPI';
+  utemeljitev: string;
+  donos: number | null;      // dejanski donos instrumenta v %
+  pravilna: boolean | null;
+}
+
+export interface ZagonRezultat {
+  zagonId: number;
+  model: string;
+  donos: number | null;      // %
+  odlocitve: OdlocitevRezultat[];
+  vrednosti: { datum: string; vrednost: number }[];
+}
+
+export interface ExperimentResults {
+  eksperimentId: number;
+  kapital: number;
+  zagoni: ZagonRezultat[];   // samo uspešno zaključeni, po donosu padajoče
+}
+
 export interface ExperimentSummary {
   id: number;
   odlocitveniDatum: string;

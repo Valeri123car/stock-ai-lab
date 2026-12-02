@@ -4,6 +4,9 @@ Pregled projekta **StockLab** ob prevzemu (fork `TilenBrunec/stock-ai-lab`, stan
 Pregledali smo dokumentacijo (`docs/01`–`06`, ADR), kodo backenda in frontenda ter aplikacijo zagnali lokalno
 (Spring Boot s profilom `local` proti obstoječi Supabase bazi, Vite dev strežnik).
 
+> Dopolnitev: US-08 je bila implementirana po prevzemu, glej [specifikacijo 001](specs/001-rezultati-eksperimenta/spec.md).
+> Spodnja preglednica opisuje stanje ob prevzemu.
+
 ## 1. Uspešno implementirane funkcionalnosti (MVP)
 
 | Funkcionalnost | Zgodba | Stanje | Opomba |

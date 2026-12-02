@@ -22,7 +22,7 @@
 | F6 | Zaprt in anonimiziran posnetek podatkov | MVP | ✅ implementirano |
 | F7 | Odločitev AI agenta in utemeljitev | MVP | ✅ implementirano |
 | F8 | Vrednotenje uspešnosti odločitev | MVP | ✅ implementirano |
-| F9 | Rezultati in primerjava modelov | MVP | načrtovano |
+| F9 | Rezultati in primerjava modelov | MVP | delno (rezultati ✅, primerjava čez eksperimente še ne) |
 | F10 | Primerjava z benchmark strategijami | razširitev | – |
 | F11 | Javni katalog eksperimentov | razširitev | – |
 | F12 | Upravljanje modelov in odobritev objave | razširitev | – |

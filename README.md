@@ -53,8 +53,9 @@ Razlogi za posamezne izbire so zapisani v [arhitekturnih odločitvah](docs/adr/R
 - [x] Shranjevanje OpenRouter ključa (US-02)
 - [x] Konfiguracija eksperimenta in izbira modelov (US-03, US-04)
 - [x] Zaprt posnetek, odločitev AI agenta in vrednotenje (US-05, US-06, US-07)
-- [ ] Prikaz odločitev z utemeljitvami in graf rasti portfeljev (US-08)
+- [x] Prikaz odločitev z utemeljitvami in graf rasti portfeljev (US-08)
 - [ ] Zgodovina eksperimentov in primerjava modelov (US-09)
+
 ## Agentno programiranje
 
 Projekt je pripravljen za delo s kodirnim agentom **Claude Code**.
@@ -72,7 +73,9 @@ Projekt je pripravljen za delo s kodirnim agentom **Claude Code**.
 4. Odpri korensko mapo projekta in zaženi Claude Code (v CLI: `claude`). Ob prvem zagonu potrdi zaupanje mapi in
    oba MCP strežnika. Stanje povezave preveriš z `/mcp`.
 
-Konfiguracija `playwright` v `.mcp.json` je za Windows (`cmd /c npx`); na Linuxu ali macOS je ukaz `npx`.
+Konfiguracija `playwright` v `.mcp.json` je za Windows (`cmd /c npx`, brskalnik Edge). Na Linuxu ali macOS datoteke
+ne spreminjaj, temveč dodaj lokalno nadomestitev:
+`claude mcp add --scope local playwright -- npx -y @playwright/mcp@0.0.86 --isolated --browser chromium`.
 
 ### Datoteke za agenta
 
@@ -504,7 +507,7 @@ Aplikacija bi morala prikazati seznam delnic.
    - nastavi odločitveni datum, leta zgodovine, konec vrednotenja in kapital
    - izberi vsaj en model in klikni **Ustvari eksperiment**
 4. Na strani eksperimenta klikni **Zaženi eksperiment**. Modeli se kličejo eden za drugim (običajno 10–60 s na model), stran pa se osvežuje sama.
-5. Ko je status **končano**, tabela pokaže končno vrednost, zaslužek, donos, CAGR in delež pravilnih odločitev za vsak model.
+5. Ko je status **končano**, tabela pokaže končno vrednost, zaslužek, donos, CAGR in delež pravilnih odločitev za vsak model (razvrščeno po donosu). Spodaj so graf rasti portfeljev in odločitve z utemeljitvami ter razkritimi instrumenti.
 ### Kaj pomenijo rezultati
  
 | Stolpec | Pomen |

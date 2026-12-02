@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
+import RezultatiEksperimenta from '../components/RezultatiEksperimenta';
 import { useAuth } from '../hooks/useAuth';
-import type { Experiment, Status } from '../types/types';
+import type { Experiment, ExperimentResults, Status } from '../types/types';
 import { barva, eur, odstotek, zasluzekText } from '../utils/format';
+import { razvrstiPoDonosu } from '../utils/rezultati';
 import './Experiment.css';
 
 const STATUS: Record<Status, string> = {
@@ -15,13 +17,15 @@ const STATUS: Record<Status, string> = {
 
 const OSVEZEVANJE_MS = 3000;
 
-/** #67: podrobnosti eksperimenta, zagon in spremljanje statusa. Podrobne odločitve pridejo v #69. */
+/** #67: podrobnosti eksperimenta, zagon in spremljanje statusa; po zaključku rezultati (US-08). */
 export default function ExperimentPage() {
   const { id } = useParams();
   const { me } = useAuth();
   const [exp, setExp] = useState<Experiment | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [zaganjam, setZaganjam] = useState(false);
+  const [rezultati, setRezultati] = useState<ExperimentResults | null>(null);
+  const [napakaRezultatov, setNapakaRezultatov] = useState<{ id: number; sporocilo: string } | null>(null);
 
   const nalozi = useCallback(() => {
     api.experiment(Number(id))
@@ -37,6 +41,17 @@ export default function ExperimentPage() {
     const t = setInterval(nalozi, OSVEZEVANJE_MS);
     return () => clearInterval(t);
   }, [exp?.status, nalozi]);
+
+  // odločitve in krivulje preberemo enkrat, ko je eksperiment iz naslova zaključen
+  const zakljucen = exp?.id === Number(id) && exp.status === 'KONCANO';
+  useEffect(() => {
+    if (!zakljucen) return;
+    let preklicano = false;   // zakasnel odgovor za prejšnji eksperiment zavržemo
+    api.experimentResults(Number(id))
+      .then(r => { if (!preklicano) { setRezultati(r); setNapakaRezultatov(null); } })
+      .catch(e => { if (!preklicano) setNapakaRezultatov({ id: Number(id), sporocilo: e.message }); });
+    return () => { preklicano = true; };
+  }, [id, zakljucen]);
 
   async function zazeni() {
     setZaganjam(true);
@@ -108,7 +123,7 @@ export default function ExperimentPage() {
             </tr>
           </thead>
           <tbody>
-            {exp.zagoni.map(z => (
+            {razvrstiPoDonosu(exp.zagoni).map(z => (
               <tr key={z.id}>
                 <td>
                   {z.model}{' '}
@@ -133,6 +148,11 @@ export default function ExperimentPage() {
           </tbody>
         </table>
       </section>
+
+      {napakaRezultatov?.id === exp.id && (
+        <p className="exp__error">Rezultatov ni mogoče naložiti: {napakaRezultatov.sporocilo}</p>
+      )}
+      {rezultati?.eksperimentId === exp.id && <RezultatiEksperimenta rezultati={rezultati} />}
 
       <section className="exp__card">
         <h2>Parametri</h2>
