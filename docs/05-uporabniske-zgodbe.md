@@ -9,13 +9,13 @@ Funkcionalnosti (F1–F15) so opisane v [02 – Funkcionalnosti in obseg](02-fun
 |---|---|---|---|---|
 | US-16 | Pregled instrumentov in graf cene | F1 | MVP | ✅ implementirano |
 | US-12 | Uvoz cenovnih serij | F2 | MVP (poenostavljeno) | ✅ implementirano |
-| US-01 | Prijava z Google računom | F3 | MVP | načrtovano |
-| US-02 | Shranjevanje OpenRouter API ključa | F4 | MVP | načrtovano |
-| US-03 | Izbira instrumentov in obdobja | F5 | MVP | načrtovano |
-| US-04 | Izbira modelov | F5 | MVP | načrtovano |
-| US-05 | Zaprt in anonimiziran posnetek podatkov | F6 | MVP | načrtovano |
-| US-06 | Odločitev in utemeljitev agenta | F7 | MVP | načrtovano |
-| US-07 | Vrednotenje uspešnosti odločitev | F8 | MVP | načrtovano |
+| US-01 | Prijava z Google računom | F3 | MVP | ✅ implementirano |
+| US-02 | Shranjevanje OpenRouter API ključa | F4 | MVP | ✅ implementirano |
+| US-03 | Izbira instrumentov in obdobja | F5 | MVP | ✅ implementirano |
+| US-04 | Izbira modelov | F5 | MVP | ✅ implementirano |
+| US-05 | Zaprt in anonimiziran posnetek podatkov | F6 | MVP | ✅ implementirano |
+| US-06 | Odločitev in utemeljitev agenta | F7 | MVP | ✅ implementirano |
+| US-07 | Vrednotenje uspešnosti odločitev | F8 | MVP | ✅ implementirano |
 | US-08 | Rezultati eksperimenta | F9 | MVP | načrtovano |
 | US-09 | Primerjava modelov | F9 | MVP | načrtovano |
 | US-10 | Primerjava z benchmark strategijami | F10 | razširitev | – |

@@ -1,0 +1,15 @@
+# Arhitekturne odločitve (ADR)
+
+Predloga: [adr-template.md](adr-template.md) (oblika MADR).
+
+| ADR | Odločitev | Status |
+|---|---|---|
+| [0001](0001-monorepo-v-enem-git-repozitoriju.md) | Backend, frontend in dokumentacija v enem repozitoriju | sprejeto |
+| [0002](0002-spring-boot-za-backend.md) | Java Spring Boot kot backend | sprejeto |
+| [0003](0003-supabase-postgres-kot-edina-baza.md) | Supabase (PostgreSQL) kot edina baza | sprejeto |
+| [0004](0004-supabase-auth-z-google-prijavo-in-jwt.md) | Prijava z Google (Supabase Auth) in JWT | sprejeto |
+| [0005](0005-anonimizacija-delnic-in-casovna-meja-za-llm.md) | Anonimne oznake in časovna meja podatkov za LLM | sprejeto |
+| [0006](0006-openrouter-za-dostop-do-llm.md) | OpenRouter z lastnim ključem uporabnika | sprejeto |
+| [0007](0007-omejitev-obsega-podatkov-na-200-delnic-in-15-let.md) | Omejitev podatkov na ~200 instrumentov in ~15 let | sprejeto |
+| [0008](0008-plastna-arhitektura-backenda.md) | Plastna arhitektura backenda | sprejeto |
+| [0009](0009-react-z-navadnim-css.md) | React z navadnim CSS | sprejeto |
