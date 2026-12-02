@@ -31,7 +31,8 @@ description: Uporabi, ko pišeš ali popravljaš teste v StockLab (JUnit in Mock
 - Vitest teče v okolju `node` in zajame samo `*.test.ts`. Komponent ne testiramo z DOM-om: logiko za prikaz
   (razvrščanje, oblikovanje, priprava podatkov za graf) izloči v `utils/*.ts` in testiraj tam.
 - API klient: `vi.mock('../config/supabase')` in `vi.stubGlobal('fetch', ...)`, vzor `api/client.test.ts`.
-- `sl-SI` vstavi nedeljive presledke: pred primerjavo `s.replace(/\s/g, ' ')`.
+- `sl-SI` vstavi nedeljive presledke: pred primerjavo `s.replace(/\s/g, ' ')`. Tisočice loči šele od petih števk
+  (`1500,00 €`, a `15.000,00 €`).
 - Zagon: `npm test`, na koncu `npm run coverage`.
 
 ## Česa ne delaj

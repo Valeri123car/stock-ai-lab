@@ -41,6 +41,9 @@ Preden narediš commit ali rečeš, da je delo končano, **sam poženi** in prev
 
 Če kaj pade, popravi vzrok. Pravil linta, testov in preverjanj ne izklapljaj, da bi bil izpis zelen.
 
+Hook po urejanju preveri vsako vmesno stanje: uvoz in njegovo uporabo dodaj v istem urejanju (ali najprej uporabo),
+sicer javi neuporabljen uvoz.
+
 ## Struktura
 
 | Pot | Vsebina |
