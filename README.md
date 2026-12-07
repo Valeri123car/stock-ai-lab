@@ -503,6 +503,8 @@ Aplikacija bi morala prikazati seznam delnic.
    - izberi vsaj en model in klikni **Ustvari eksperiment**
 4. Na strani eksperimenta klikni **Zaženi eksperiment**. Modeli se kličejo eden za drugim (običajno 10–60 s na model), stran pa se osvežuje sama.
 5. Ko je status **končano**, tabela pokaže končno vrednost, zaslužek, donos, CAGR in delež pravilnih odločitev za vsak model (razvrščeno po donosu). Spodaj so graf rasti portfeljev in odločitve z utemeljitvami ter razkritimi instrumenti.
+6. Vse svoje eksperimente najdeš pod **Eksperimenti** v glavi: status, obdobje, modeli in najboljši donos; klik na vrstico odpre rezultate.
+
 ### Kaj pomenijo rezultati
  
 | Stolpec | Pomen |

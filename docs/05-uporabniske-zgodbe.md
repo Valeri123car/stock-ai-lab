@@ -145,6 +145,7 @@ Kot raziskovalec želim na enem mestu videti odločitve, utemeljitve in uspešno
 - Po zaključku so pri instrumentih razkriti pravi tickerji in imena ter njihov dejanski donos.
 - Graf prikazuje rast vrednosti portfelja vsakega modela od odločitvenega datuma do konca vrednotenja.
 - Rezultate vidi samo avtor eksperimenta; utemeljitev in rezultatov ni mogoče urejati.
+- Svoje eksperimente najde na strani »Eksperimenti« z najboljšim donosom vsakega ([spec 003](specs/003-seznam-eksperimentov/spec.md)).
 
 ## US-09 – Primerjava modelov
 **Funkcionalnost:** F9 | **Vloga:** Raziskovalec
