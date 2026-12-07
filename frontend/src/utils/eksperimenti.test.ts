@@ -30,4 +30,8 @@ describe('najboljsiText', () => {
   it('brez končanega zagona vrne pomišljaj', () => {
     expect(najboljsiText(null, null)).toBe('–');
   });
+
+  it('starejši backend brez polja (undefined) vrne pomišljaj, ne NaN', () => {
+    expect(najboljsiText(undefined, undefined)).toBe('–');
+  });
 });

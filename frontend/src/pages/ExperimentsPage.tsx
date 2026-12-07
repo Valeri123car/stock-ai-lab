@@ -69,7 +69,7 @@ export default function ExperimentsPage() {
                   <td>{obdobje(e.odlocitveniDatum, e.konecVrednotenja)}</td>
                   <td className="exp__num">{eur(e.kapital)}</td>
                   <td>{e.modeli.join(', ')}</td>
-                  <td className={barva(e.najboljsiDonos)}>{najboljsiText(e.najboljsiDonos, e.najboljsiModel)}</td>
+                  <td className={barva(e.najboljsiDonos ?? null)}>{najboljsiText(e.najboljsiDonos, e.najboljsiModel)}</td>
                 </tr>
               ))}
             </tbody>
