@@ -11,7 +11,7 @@ Raziskovalna spletna aplikacija, v kateri LLM agenti ob izbranem datumu v pretek
 ## Kako deluje
  
 1. Aplikacija hrani približno 15 let dnevnih cen za okoli 220 znanih delnic in indeksnih skladov ter jih prikaže na grafih.
-2. Raziskovalec se prijavi z Google računom in v nastavitvah shrani svoj OpenRouter API ključ.
+2. Raziskovalec se prijavi z e-pošto in geslom (demo račun) in v nastavitvah shrani svoj OpenRouter API ključ.
 3. Ustvari eksperiment: izbere instrumente (ročno ali naključno), odločitveni datum, koliko let zgodovine vidi model, konec vrednotenja, kapital in enega ali več AI modelov.
 4. Vsak model dobi samo tedenske cene do odločitvenega datuma, z anonimnimi oznakami (npr. `S042`), brez imen, tickerjev in koledarskih datumov, da ne more uporabiti znanja o prihodnosti.
 5. Model za vsak instrument odloči **KUPI** ali **NE_KUPI** in odločitev utemelji.
@@ -26,7 +26,7 @@ Vloge: obiskovalec (pregled podatkov), raziskovalec (eksperimenti), administrato
 | Frontend | React (TypeScript), Vite, navaden CSS, ECharts |
 | Baza | Supabase (PostgreSQL) |
 | Uvoz podatkov | Python (yfinance, pandas, psycopg) |
-| Prijava | Supabase Auth (Google), JWT preverja Spring Boot |
+| Prijava | Supabase Auth (e-pošta in geslo), JWT preverja Spring Boot |
 | AI modeli | OpenRouter (ključ vsakega uporabnika, v bazi šifriran z AES-GCM) |
 | Repozitorij | Monorepo na GitHubu |
  
@@ -49,7 +49,7 @@ Razlogi za posamezne izbire so zapisani v [arhitekturnih odločitvah](docs/adr/R
  
 - [x] Uvoz podatkov (US-12, poenostavljeno s skriptami)
 - [x] Seznam instrumentov in graf cene (US-16)
-- [x] Prijava z Google (US-01)
+- [x] Prijava z e-pošto in geslom (US-01)
 - [x] Shranjevanje OpenRouter ključa (US-02)
 - [x] Konfiguracija eksperimenta in izbira modelov (US-03, US-04)
 - [x] Zaprt posnetek, odločitev AI agenta in vrednotenje (US-05, US-06, US-07)
@@ -149,7 +149,7 @@ Navodila za postavitev projekta na novem računalniku (Windows). Ukaze iz sivih 
  
 V primerih je projekt v mapi `C:\RIRS`. Pri sebi to zamenjaj s potjo do svoje mape.
  
-> **Imaš projekt že postavljen na drugem računalniku z isto bazo?** Preskoči korake 3, 6 in 7 (baza, uvoz in Google sta že nastavljena). Konfiguracijske datoteke iz koraka 4 prekopiraj z drugega računalnika in pazi, da je `app.encryption-key` **enak**, sicer shranjenih OpenRouter ključev ni mogoče dešifrirati.
+> **Imaš projekt že postavljen na drugem računalniku z isto bazo?** Preskoči korake 3, 6 in 7 (baza, uvoz in prijava so že nastavljeni). Konfiguracijske datoteke iz koraka 4 prekopiraj z drugega računalnika in pazi, da je `app.encryption-key` **enak**, sicer shranjenih OpenRouter ključev ni mogoče dešifrirati.
  
 ---
  
@@ -443,22 +443,17 @@ V Supabase **Table Editor** preveri, da imata tabeli `stock` in `stock_price` po
  
 ---
  
-## 7. Prijava z Google (Supabase Auth)
+## 7. Prijava z e-pošto in geslom (Supabase Auth)
  
-Enkratna nastavitev (skrivnosti niso v repozitoriju):
+Enkratna nastavitev (Google prijave v aplikaciji ni):
  
-1. V Supabase odpri **Authentication → Sign In / Providers → Google** in kopiraj **Callback URL** (`https://<ref>.supabase.co/auth/v1/callback`).
-2. V [Google Cloud Console](https://console.cloud.google.com) ustvari nov projekt in nastavi **OAuth consent screen**:
-   - Audience **External**
-   - pod **Test users** dodaj svoj Gmail (dokler je aplikacija v načinu *Testing*, se lahko prijavijo samo testni uporabniki)
-3. **Clients → Create client → Web application**:
-   - Authorized JavaScript origins: `http://localhost:5173`
-   - Authorized redirect URIs: Callback URL iz koraka 1
-4. V Supabase pri Google providerju vklopi **Enable**, vpiši **Client ID** in **Client secret** in shrani.
-5. Supabase → **Authentication → URL Configuration**:
+1. V Supabase odpri **Authentication → Users → Add user** in ustvari demo račun `test123@example.com` z geslom `geslo123` (označi **Auto Confirm User**). Račun je namenoma javen (samo za demo); obrazec za prijavo je z njim predizpolnjen.
+2. V Supabase v **Authentication → Sign In / Providers** izklopi ponudnika **Google** in izklopi sign-ups (**Allow new users to sign up**), da se nihče ne more registrirati mimo skrbnika.
+3. Demo račun ne sme imeti shranjenega lastnega OpenRouter ključa s krediti, ker je geslo javno.
+4. Supabase → **Authentication → URL Configuration**:
    - Site URL: `http://localhost:5173`
    - Redirect URLs: `http://localhost:5173/**`
-6. Supabase → **Project Settings → JWT Keys**: projekt mora uporabljati asimetrične ključe. Preveri v brskalniku, da `https://<ref>.supabase.co/auth/v1/.well-known/jwks.json` ni prazen in ima `"alg":"ES256"`.
+5. Supabase → **Project Settings → JWT Keys**: projekt mora uporabljati asimetrične ključe. Preveri v brskalniku, da `https://<ref>.supabase.co/auth/v1/.well-known/jwks.json` ni prazen in ima `"alg":"ES256"`.
 ---
  
 ## 8. Frontend (prvič)
@@ -501,7 +496,7 @@ Aplikacija bi morala prikazati seznam delnic.
 ## 10. Prvi eksperiment
  
 1. **OpenRouter ključ:** ustvari račun na https://openrouter.ai, nato na https://openrouter.ai/keys ustvari ključ.
-2. V aplikaciji klikni **Prijava z Google**, nato **Nastavitve**, prilepi ključ in klikni **Shrani**. Prikazati se mora `••••xxxx`.
+2. V aplikaciji klikni **Prijava** (obrazec je predizpolnjen z demo računom), nato **Nastavitve**, prilepi ključ in klikni **Shrani**. Prikazati se mora `••••xxxx`.
 3. Klikni **Nov eksperiment**:
    - izberi nekaj instrumentov (iskanje ali gumb **Naključno izberi**)
    - nastavi odločitveni datum, leta zgodovine, konec vrednotenja in kapital
@@ -534,7 +529,7 @@ Seznam modelov je v `backend/src/main/resources/db/migration/R__llm_modeli.sql`.
 - [ ] http://localhost:8080/api/actuator/health vrne `UP`
 - [ ] tabele `stock` in `stock_price` v Supabase imajo podatke
 - [ ] http://localhost:5173 prikaže seznam delnic
-- [ ] prijava z Google deluje, v glavi je ime in oznaka *raziskovalec*
+- [ ] prijava z demo računom deluje, v glavi je e-pošta in oznaka *raziskovalec*
 - [ ] OpenRouter ključ je shranjen in eksperiment se zaključi s statusom *končano*
 ## Pogoste težave
  
@@ -550,8 +545,7 @@ Seznam modelov je v `backend/src/main/resources/db/migration/R__llm_modeli.sql`.
 | *Port 8080 already in use* | backend že teče v drugem terminalu; ustavi ga s `Ctrl + C` |
 | frontend: *Manjka VITE_SUPABASE_URL ...* | manjka ali je nepopoln `frontend/.env.local`; po popravku ponovno zaženi `npm run dev` |
 | frontend se odpre, a nima podatkov | backend ne teče ali pa `VITE_API_URL` v `frontend/.env.local` ni pravilen |
-| Google: *redirect_uri_mismatch* | redirect URI v Google Cloud ni točno Supabase Callback URL |
-| Google: *access blocked* | tvoj Gmail ni med **Test users** v Google Cloud |
+| prijava: *Invalid login credentials* | demo račun ni ustvarjen v Supabase (**Authentication → Users**) ali geslo ni `geslo123` |
 | Nastavitve: *Dešifriranje ni uspelo* | `app.encryption-key` ni enak kot ob shranjevanju ključa; vnesi OpenRouter ključ znova |
 | model: *Omejitev zahtevkov (rate limit)* | brezplačni model je preobremenjen ali je porabljena dnevna omejitev; poskusi kasneje, drug model ali plačljiv model |
 | eksperiment ostane *v teku* | backend je bil med izvajanjem ustavljen; ustvari nov eksperiment (zagon teče v pomnilniku backenda) |

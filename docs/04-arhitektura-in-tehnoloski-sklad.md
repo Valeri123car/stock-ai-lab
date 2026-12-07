@@ -28,7 +28,7 @@ Uporabljena je relacijska baza **PostgreSQL** na platformi **Supabase**. Finanč
 
 ### Upravljanje uporabnikov in avtentikacija
 
-Prijava je mogoča z Google računom prek Supabase Auth; backend preverja JWT ([ADR 0004](adr/0004-supabase-auth-z-google-prijavo-in-jwt.md)). Pregled instrumentov je javen, eksperimenti zahtevajo prijavo. Vsak raziskovalec shrani svoj OpenRouter ključ, ki je v bazi šifriran ([ADR 0006](adr/0006-openrouter-za-dostop-do-llm.md)).
+Prijava je mogoča z e-pošto in geslom prek Supabase Auth ([ADR 0011](adr/0011-prijava-z-e-posto-za-testne-racune.md)); backend preverja JWT ([ADR 0004](adr/0004-supabase-auth-z-google-prijavo-in-jwt.md)). Pregled instrumentov je javen, eksperimenti zahtevajo prijavo. Vsak raziskovalec shrani svoj OpenRouter ključ, ki je v bazi šifriran ([ADR 0006](adr/0006-openrouter-za-dostop-do-llm.md)).
 
 ---
 
@@ -59,7 +59,7 @@ graph TD
 | **Backend**         | Java 21, Spring Boot, Spring Data JPA     | Večslojna struktura za poslovno logiko in API.       |
 | **Podatkovna baza** | Supabase (PostgreSQL)                     | Relacijska baza za uvožene cene, agente in napovedi. |
 | **Podatki**         | Yahoo Finance (YFinance API / CSV)        | Enkratni uvoz zgodovinskih tečajev v bazo.           |
-| **Avtentikacija**   | Supabase Auth (Google), JWT                    | Backend preverja žetone kot OAuth2 Resource Server.             |
+| **Avtentikacija**   | Supabase Auth (e-pošta, geslo), JWT                    | Backend preverja žetone kot OAuth2 Resource Server.             |
 | **Lokalni razvoj**  | Maven, Node.js / Vite                     | Enostaven lokalni zagon sprednjega in zadnjega dela. |
 
 ---
@@ -69,7 +69,7 @@ graph TD
 1. **Spring Boot (Layered Architecture):** Ločitev Controller-Service-Repository omogoča čisto logiko in enostavno vzdrževanje.
 2. **Lokalno shranjeni podatki v bazi:** Enkratni uvoz odpravi odvisnost od zunanjih finančnih API-jev med izvajanjem eksperimentov.
 3. **Supabase (PostgreSQL):** Omogoča hitro relacijsko poizvedovanje po cenah ter shranjevanje portfeljev v `JSON` formatu.
-4. **Prijava z Google:** Ščiti eksperimente, ki porabljajo plačljive LLM kredite.
+4. **Prijava z e-pošto in geslom:** Ščiti eksperimente, ki porabljajo plačljive LLM kredite.
 
 ---
 

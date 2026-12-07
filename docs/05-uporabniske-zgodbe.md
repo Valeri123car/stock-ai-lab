@@ -1,6 +1,6 @@
 # 05 – Uporabniške zgodbe
 
-Vloge: **Obiskovalec** (neprijavljen), **Raziskovalec** (prijavljen z Google računom), **Administrator**.
+Vloge: **Obiskovalec** (neprijavljen), **Raziskovalec** (prijavljen z e-pošto in geslom), **Administrator**.
 Funkcionalnosti (F1–F15) so opisane v [02 – Funkcionalnosti in obseg](02-funkcionalnosti-in-obseg.md).
 
 ## Pregled
@@ -9,7 +9,7 @@ Funkcionalnosti (F1–F15) so opisane v [02 – Funkcionalnosti in obseg](02-fun
 |---|---|---|---|---|
 | US-16 | Pregled instrumentov in graf cene | F1 | MVP | ✅ implementirano |
 | US-12 | Uvoz cenovnih serij | F2 | MVP (poenostavljeno) | ✅ implementirano |
-| US-01 | Prijava z Google računom | F3 | MVP | ✅ implementirano |
+| US-01 | Prijava z e-pošto in geslom | F3 | MVP | ✅ implementirano |
 | US-02 | Shranjevanje OpenRouter API ključa | F4 | MVP | ✅ implementirano |
 | US-03 | Izbira instrumentov in obdobja | F5 | MVP | ✅ implementirano |
 | US-04 | Izbira modelov | F5 | MVP | ✅ implementirano |
@@ -52,14 +52,14 @@ Kot administrator želim uvoziti zgodovinske cene v bazo, da imajo eksperimenti 
 
 ---
 
-## US-01 – Prijava z Google računom
+## US-01 – Prijava z e-pošto in geslom
 **Funkcionalnost:** F3 | **Vloga:** Obiskovalec
 
-Kot obiskovalec se želim prijaviti z Google računom, da lahko zaganjam eksperimente brez ustvarjanja novega gesla.
+Kot obiskovalec se želim prijaviti z e-pošto in geslom (demo račun), da lahko zaganjam eksperimente brez ustvarjanja lastnega računa.
 
 **Pogoji sprejemljivosti**
-- Gumb „Prijava z Google“ je viden neprijavljenim obiskovalcem na vsaki strani.
-- Po prijavi frontend prejme JWT žeton (Supabase Auth) ter prikaže ime in sliko računa.
+- Gumb „Prijava“ je viden neprijavljenim obiskovalcem na vsaki strani; odpre obrazec, predizpolnjen z demo računom in namigom.
+- Po prijavi frontend prejme JWT žeton (Supabase Auth) ter prikaže e-pošto računa.
 - Ob prvem klicu `GET /api/me` backend ustvari uporabnika z vlogo „raziskovalec“.
 - Klic zaščitenega endpointa (npr. zagon eksperimenta) brez veljavnega žetona vrne 401.
 - Po odjavi je žeton izbrisan in zaščiteni endpointi niso dosegljivi brez nove prijave.

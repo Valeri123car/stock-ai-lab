@@ -1,4 +1,4 @@
-# 05 – Wireframes
+# 06 – Wireframes
  
 Wireframe-i prikazujejo osnovni izgled aplikacije StockLab. Podatki na slikah so demo vrednosti.
  
