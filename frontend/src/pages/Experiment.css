@@ -9,7 +9,7 @@
 .exp__card h2 { margin: 0 0 12px; font-size: 1.1rem; }
 
 .exp__muted { color: #777; font-weight: normal; font-size: 0.9rem; }
-.exp__error { color: #b00020; font-size: 0.9rem; margin: 6px 0 0; display: block; }
+.exp__error { color: #b00020; font-size: 0.9rem; margin: 6px 0 0; display: block; overflow-wrap: anywhere; }
 .exp__warning {
   background: #fff8e1;
   border: 1px solid #ffe08a;

@@ -106,4 +106,7 @@ export interface ExperimentSummary {
   steviloInstrumentov: number;
   modeli: string[];
   ustvarjen: string;
+  /** donos v %, null dokler noben zagon ni končan */
+  najboljsiDonos: number | null;
+  najboljsiModel: string | null;
 }

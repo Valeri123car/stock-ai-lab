@@ -6,6 +6,7 @@ import StockDetailPage from './pages/StockDetailPage';
 import SettingsPage from './pages/SettingsPage';
 import NewExperimentPage from './pages/NewExperimentPage';
 import ExperimentPage from './pages/ExperimentPage';
+import ExperimentsPage from './pages/ExperimentsPage';
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
           <Route path="/" element={<StockListPage />} />
           <Route path="/stocks/:id" element={<StockDetailPage />} />
           <Route path="/nastavitve" element={<SettingsPage />} />
+          <Route path="/eksperimenti" element={<ExperimentsPage />} />
           <Route path="/eksperimenti/nov" element={<NewExperimentPage />} />
           <Route path="/eksperimenti/:id" element={<ExperimentPage />} />
         </Routes>

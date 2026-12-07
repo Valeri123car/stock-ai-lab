@@ -3,17 +3,11 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import RezultatiEksperimenta from '../components/RezultatiEksperimenta';
 import { useAuth } from '../hooks/useAuth';
-import type { Experiment, ExperimentResults, Status } from '../types/types';
+import type { Experiment, ExperimentResults } from '../types/types';
 import { barva, eur, odstotek, zasluzekText } from '../utils/format';
 import { razvrstiPoDonosu } from '../utils/rezultati';
+import { STATUS } from '../utils/eksperimenti';
 import './Experiment.css';
-
-const STATUS: Record<Status, string> = {
-  CAKA: 'čaka na zagon',
-  V_TEKU: 'v teku',
-  KONCANO: 'končano',
-  NEUSPESNO: 'neuspešno',
-};
 
 const OSVEZEVANJE_MS = 3000;
 

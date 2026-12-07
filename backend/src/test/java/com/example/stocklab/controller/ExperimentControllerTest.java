@@ -2,6 +2,7 @@ package com.example.stocklab.controller;
 
 import com.example.stocklab.config.SecurityConfig;
 import com.example.stocklab.dto.ExperimentDto;
+import com.example.stocklab.dto.ExperimentSummaryDto;
 import com.example.stocklab.dto.RezultatiDto;
 import com.example.stocklab.service.ExperimentRunner;
 import com.example.stocklab.service.ExperimentService;
@@ -102,6 +103,25 @@ class ExperimentControllerTest {
     @Test
     void moji_brezZetona_vrne401() throws Exception {
         mvc.perform(get("/api/experiments")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void moji_prijavljen_vrne200ZNajboljsimDonosom() throws Exception {
+        when(experimentService.moji(any())).thenReturn(List.of(
+                new ExperimentSummaryDto(6L, LocalDate.of(2021, 11, 4), LocalDate.of(2026, 11, 4),
+                        new BigDecimal("10000.00"), "KONCANO", 8, List.of("Gemma", "Nemotron"),
+                        Instant.parse("2026-12-07T17:19:00Z"), new BigDecimal("44.43"), "Nemotron"),
+                new ExperimentSummaryDto(5L, LocalDate.of(2020, 1, 2), LocalDate.of(2023, 1, 2),
+                        new BigDecimal("5000.00"), "CAKA", 3, List.of("Gemma"),
+                        Instant.parse("2026-12-06T10:00:00Z"), null, null)));
+
+        mvc.perform(get("/api/experiments").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(6))
+                .andExpect(jsonPath("$[0].najboljsiDonos").value(44.43))
+                .andExpect(jsonPath("$[0].najboljsiModel").value("Nemotron"))
+                .andExpect(jsonPath("$[1].najboljsiDonos").isEmpty())
+                .andExpect(jsonPath("$[1].najboljsiModel").isEmpty());
     }
 
     @Test

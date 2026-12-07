@@ -1,0 +1,6 @@
+/* seznam eksperimentov (spec 003) */
+.eksperimenti__tabela { font-size: 0.95rem; }
+.eksperimenti__vrstica { cursor: pointer; }
+.eksperimenti__vrstica:hover { background: var(--accent-bg); }
+.eksperimenti__prazno { text-align: center; }
+.eksperimenti__nov { font-weight: 600; }
