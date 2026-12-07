@@ -13,5 +13,5 @@ Predloga: [adr-template.md](adr-template.md) (oblika MADR).
 | [0007](0007-omejitev-obsega-podatkov-na-200-delnic-in-15-let.md) | Omejitev podatkov na ~200 instrumentov in ~15 let | sprejeto |
 | [0008](0008-plastna-arhitektura-backenda.md) | Plastna arhitektura backenda | sprejeto |
 | [0009](0009-react-z-navadnim-css.md) | React z navadnim CSS | sprejeto |
-| [0010](0010-rezultati-eksperimenta-ob-branju.md) | Rezultati eksperimenta: ločen endpoint, krivulja ob branju | predlagano |
-| [0011](0011-prijava-z-e-posto-za-testne-racune.md) | Dodatna prijava z e-pošto za testne račune | predlagano |
+| [0010](0010-rezultati-eksperimenta-ob-branju.md) | Rezultati eksperimenta: ločen endpoint, krivulja ob branju | sprejeto |
+| [0011](0011-prijava-z-e-posto-za-testne-racune.md) | Dodatna prijava z e-pošto za testne račune | sprejeto |
