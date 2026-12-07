@@ -234,7 +234,7 @@ export default function NewExperimentPage() {
 
             <label>
               Kapital (€)
-              <input type="number" min={1} step={100} value={kapital}
+              <input type="number" min={1} step="any" value={kapital}
                      onChange={e => setKapital(Number(e.target.value))} />
               {napake.kapital && <span className="exp__error">{napake.kapital}</span>}
             </label>
