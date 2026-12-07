@@ -3,44 +3,52 @@ status: "sprejeto"
 date: 2026-12-02
 ---
 
-# Dodatna prijava z e-pošto in geslom za testne račune
+# Prijava z e-pošto in geslom namesto Googla
 
 ## Kontekst in problem
 
-ADR 0004 predvideva samo prijavo z Google računom. Za demonstracijo in preizkušanje je potrebna prijava, ki ni vezana
-na osebni Google račun in seznam testnih uporabnikov v Google Cloud. Repozitorij je javen, `main` pa se samodejno
-namesti.
+ADR 0004 je predvidel prijavo z Google računom. Aplikacija je raziskovalni portfelj: obiskovalci jo morajo
+preizkusiti brez osebnega Google računa in brez vpisa na seznam testnih uporabnikov v Google Cloud. Repozitorij je
+javen, `main` pa se samodejno namesti.
 
 ## Dejavniki odločitve
 
-* V kodi ne sme biti skrivnosti.
+* Obiskovalec portfelja se mora prijaviti brez lastnega računa in brez dodatnih korakov.
 * Preverjanje žetonov v backendu se ne sme oslabiti.
-* Čim manjša sprememba.
+* Čim manjša sprememba; en sam način prijave je enostavnejši za vzdrževanje.
 
 ## Obravnavane alternative
 
-* Obrazec za prijavo z e-pošto in geslom (Supabase Auth), računi ustvarjeni ročno
-* Gumb za demo prijavo z uporabnikom in geslom, zapisanima v kodi
+* E-pošta in geslo kot edina prijava (Supabase Auth), en vnaprej pripravljen demo račun, ustvarjen ročno
+* Google prijava ostane poleg e-pošte in gesla
 * Poseben uporabnik, ki ga backend sprejme brez Supabase žetona
 
 ## Odločitev
 
-Izbrana alternativa: "Obrazec za prijavo z e-pošto in geslom", ker geslo ostane zunaj kode, backend pa še naprej
-sprejema samo veljavne Supabase žetone. Dopolnjuje ADR 0004; Google prijava ostane.
+Izbrana alternativa: "E-pošta in geslo kot edina prijava", ker obiskovalcu ne zahteva nobenega zunanjega računa,
+backend pa še naprej sprejema samo veljavne Supabase žetone (ES256), ne glede na način prijave. Google prijava je iz
+aplikacije odstranjena v celoti. Demo račun `test123@example.com` / `geslo123` ustvari skrbnik v Supabase; obrazec
+je z njim predizpolnjen in kaže namig, zato je geslo namenoma javno v repozitoriju (samo za demo račun). Registracije
+v aplikaciji ni. Ta ADR nadomešča del ADR 0004, ki se nanaša na Google; preverjanje JWT ostane v veljavi.
 
 ### Posledice
 
 * Dobro: brez sprememb backenda in baze.
-* Dobro: dostop je mogoče odvzeti z brisanjem računa v Supabase.
-* Slabo: šibko geslo testnega računa je mogoče uganiti; tak račun naj ima samo OpenRouter ključ brez kreditov.
+* Dobro: obiskovalec se prijavi z enim klikom, brez zunanjega računa.
+* Dobro: dostop je mogoče odvzeti z brisanjem ali spremembo računa v Supabase.
+* Slabo: geslo je javno, zato demo račun uporablja vsak; imeti mora omejene pravice in ne sme imeti lastnega
+  OpenRouter ključa s krediti, saj bi ga lahko uporabljal kdorkoli.
+* Slabo: v nadzorni plošči Supabase je treba ročno izklopiti Google ponudnika (OAuth) in registracije, sicer ostane
+  Google prijava mogoča mimo aplikacije.
 * Slabo: račune je treba ustvarjati ročno, pozabljenega gesla v aplikaciji ni mogoče ponastaviti.
+* Slabo: ker je račun skupen, eksperimenti različnih obiskovalcev niso ločeni.
 
 ## Prednosti in slabosti alternativ
 
-### Gumb z uporabnikom v kodi
+### Google prijava ostane poleg e-pošte
 
-* Dobro: prijava z enim klikom.
-* Slabo: vsak obiskovalec lahko uporablja račun in na njem shranjeni ključ.
+* Dobro: obiskovalec z Google računom ima lasten račun.
+* Slabo: dva načina prijave, Google Cloud konfiguracija in seznam testnih uporabnikov, nepotrebno za demonstracijo.
 
 ### Uporabnik mimo Supabase
 

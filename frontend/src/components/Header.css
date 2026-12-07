@@ -12,7 +12,6 @@
 .header__logo { font-weight: 700; font-size: 1.2rem; color: inherit !important; }
 
 .header__auth { display: flex; align-items: center; gap: 10px; }
-.header__avatar { width: 32px; height: 32px; border-radius: 50%; }
 .header__role { font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; background: #eef; color: #335; }
 .header__auth button {
   padding: 6px 14px;
@@ -22,7 +21,7 @@
   cursor: pointer;
 }
 
-/* prijava z e-pošto (ADR 0011) */
+/* prijava z e-pošto, edini način prijave (ADR 0011) */
 .prijava { position: relative; }
 .prijava__obrazec {
   position: absolute;
@@ -42,4 +41,5 @@
 }
 .prijava__obrazec label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
 .prijava__obrazec input { padding: 7px 9px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem; }
+.prijava__demo { margin: 0; color: #555; font-size: 0.8rem; }
 .prijava__napaka { margin: 0; color: #b00020; font-size: 0.85rem; }

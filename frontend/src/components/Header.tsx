@@ -4,7 +4,7 @@ import PrijavaZEposto from './PrijavaZEposto';
 import './Header.css';
 
 export default function Header() {
-  const { session, loading, ime, slika, me, signIn, signOut } = useAuth();
+  const { session, loading, ime, me, signOut } = useAuth();
 
   return (
     <header className="header">
@@ -18,9 +18,6 @@ export default function Header() {
       <div className="header__auth">
         {loading ? null : session ? (
           <>
-            {slika && (
-              <img src={slika} alt="" className="header__avatar" referrerPolicy="no-referrer" />
-            )}
             <span>{ime}</span>
             {me && (
               <span className="header__role">
@@ -30,10 +27,7 @@ export default function Header() {
             <button onClick={signOut}>Odjava</button>
           </>
         ) : (
-          <>
-            <button onClick={signIn}>Prijava z Google</button>
-            <PrijavaZEposto />
-          </>
+          <PrijavaZEposto />
         )}
       </div>
     </header>

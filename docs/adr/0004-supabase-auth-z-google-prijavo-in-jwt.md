@@ -1,9 +1,12 @@
 ---
-status: "sprejeto"
+status: "nadomeščeno z ADR 0011"
 date: 2026-10-23
 ---
 
 # Prijava z Google računom (Supabase Auth) in preverjanje JWT v Spring Bootu
+
+> Del o Google prijavi nadomešča [ADR 0011](0011-prijava-z-e-posto-za-testne-racune.md) (prijava z e-pošto in geslom).
+> Del o preverjanju JWT v Spring Bootu ostaja v veljavi.
 
 ## Kontekst in problem
 

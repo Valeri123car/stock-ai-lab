@@ -1,4 +1,8 @@
-/** Prijava z e-pošto in geslom (ADR 0011). Računi so ustvarjeni v Supabase; registracije v aplikaciji ni. */
+/** Prijava z e-pošto in geslom (ADR 0011), edini način prijave. Računi so ustvarjeni v Supabase; registracije ni. */
+
+/** Javni demo račun za obiskovalce portfolia: obrazec je z njim predizpolnjen (ADR 0011). */
+export const DEMO_EMAIL = 'test123@example.com';
+export const DEMO_GESLO = 'geslo123';
 
 interface GesloAuth {
   signInWithPassword: (podatki: { email: string; password: string }) => Promise<{ error: { message: string } | null }>;

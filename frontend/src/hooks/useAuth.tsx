@@ -9,10 +9,8 @@ interface AuthState {
   session: Session | null;
   loading: boolean;
   ime: string | null;
-  slika: string | null;
   me: Me | null;
   setMe: (me: Me | null) => void;
-  signIn: () => Promise<void>;
   /** null ob uspehu, sicer sporočilo o napaki */
   signInZEposto: (email: string, geslo: string) => Promise<string | null>;
   signOut: () => Promise<void>;
@@ -48,15 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session,
     loading,
     ime: meta.full_name ?? meta.name ?? session?.user.email ?? null,
-    slika: meta.avatar_url ?? meta.picture ?? null,
     me: session ? me : null,
     setMe,
-    signIn: async () => {
-      await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: window.location.origin + import.meta.env.BASE_URL },
-      });
-    },
     signInZEposto: (email, geslo) => prijaviZEposto(supabase.auth, email, geslo),
     signOut: async () => {
       await supabase.auth.signOut();

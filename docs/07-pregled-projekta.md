@@ -13,7 +13,7 @@ Pregledali smo dokumentacijo (`docs/01`–`06`, ADR), kodo backenda in frontenda
 |---|---|---|---|
 | F1 – Pregled instrumentov in graf cene | US-16 | ✅ | Seznam z iskanjem, graf (ECharts) z obdobji 1 leto / 5 let / vse. |
 | F2 – Uvoz cenovnih serij | US-12 | ✅ (poenostavljeno) | Python skripte `fetch_prices` → `clean_data` → `import_db`; v bazi je ~220 instrumentov. |
-| F3 – Prijava z Google | US-01 | ✅ | Supabase Auth, backend preverja JWT (ES256, JWKS). |
+| F3 – Prijava z e-pošto in geslom | US-01 | ✅ | Supabase Auth, backend preverja JWT (ES256, JWKS). |
 | F4 – Shranjevanje OpenRouter ključa | US-02 | ✅ | Šifriranje AES-256-GCM, prikaz samo zadnjih 4 znakov. |
 | F5 – Konfiguracija eksperimenta in izbira modelov | US-03, US-04 | ✅ | Ročna ali naključna izbira, validacija na backendu z napakami po poljih. |
 | F6 – Zaprt in anonimiziran posnetek | US-05 | ✅ | Tedenske cene, normalizirane na 100, samo do odločitvenega datuma, anonimne oznake. |
@@ -27,12 +27,12 @@ Razširitve (US-10, US-11, US-13, US-14, US-15) po načrtu niso del MVP in niso 
 
 Pregledali smo 5 zgodb in vsak pogoj sprejemljivosti preverili v kodi (ne samo po kljukicah v README).
 
-### US-01 – Prijava z Google računom → **zadošča**
+### US-01 – Prijava z e-pošto in geslom → **zadošča**
 
 | Pogoj | Stanje | Kje |
 |---|---|---|
-| Gumb „Prijava z Google“ na vsaki strani | ✅ | `Header.tsx` (glava je na vseh straneh) |
-| Po prijavi JWT, prikaz imena in slike | ✅ | `useAuth.tsx`, `Header.tsx` |
+| Gumb „Prijava“ na vsaki strani | ✅ | `Header.tsx` (glava je na vseh straneh) |
+| Po prijavi JWT, prikaz e-pošte | ✅ | `useAuth.tsx`, `Header.tsx` |
 | Prvi `GET /api/me` ustvari uporabnika z vlogo raziskovalec | ✅ | `UporabnikService`, `MeController` |
 | Zaščiten endpoint brez žetona vrne 401 | ✅ | `SecurityConfig`; pokrito s testi `*_brezZetona_vrne401` |
 | Po odjavi žeton izbrisan | ✅ | `supabase.auth.signOut()` v `useAuth.tsx` |

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { prijaviZEposto } from './prijava';
+import { DEMO_EMAIL, DEMO_GESLO, prijaviZEposto } from './prijava';
 
 const odjemalec = (napaka: { message: string } | null = null) => ({
   signInWithPassword: vi.fn().mockResolvedValue({ error: napaka }),
@@ -36,5 +36,12 @@ describe('prijaviZEposto', () => {
     const auth = { signInWithPassword: vi.fn().mockRejectedValue(new Error('ni omrežja')) };
 
     expect(await prijaviZEposto(auth, 'a@example.com', 'x')).toBe('Prijava ni uspela: ni omrežja');
+  });
+
+  it('predizpolnjen demo račun je veljaven vnos in gre do strežnika', async () => {
+    const auth = odjemalec();
+
+    expect(await prijaviZEposto(auth, DEMO_EMAIL, DEMO_GESLO)).toBeNull();
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'test123@example.com', password: 'geslo123' });
   });
 });

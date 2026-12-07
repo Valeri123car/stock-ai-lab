@@ -78,7 +78,7 @@ export default function NewExperimentPage() {
     return (
       <main className="exp">
         <h1>Nov eksperiment</h1>
-        <p>Za ustvarjanje eksperimenta se prijavi z Google računom.</p>
+        <p>Za ustvarjanje eksperimenta se prijavi.</p>
       </main>
     );
   }

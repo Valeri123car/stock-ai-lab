@@ -15,7 +15,7 @@ export default function SettingsPage() {
     return (
       <main className="settings">
         <h1>Nastavitve</h1>
-        <p>Za nastavitve se prijavi z Google računom.</p>
+        <p>Za nastavitve se prijavi.</p>
       </main>
     );
   }
