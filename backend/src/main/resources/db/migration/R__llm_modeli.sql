@@ -8,6 +8,8 @@
 INSERT INTO llm_model (openrouter_id, ime, placljiv, aktiven) VALUES
     ('google/gemma-4-31b-it:free',             'Gemma 4 31B (brezplačen)',       FALSE, TRUE),
     ('nvidia/nemotron-3-ultra-550b-a55b:free', 'Nemotron 3 Ultra (brezplačen)', FALSE, TRUE),
+    ('nvidia/nemotron-3.5-super-vl:free',      'Nemotron 3.5 Super (brezplačen)', FALSE, TRUE),
+    ('google/gemma-4-26b-a4b-it:free',         'Gemma 4 26B (brezplačen)',       FALSE, TRUE),
     ('anthropic/claude-haiku-5.5',             'Claude Haiku',                   TRUE,  FALSE),
     ('openai/gpt-5-mini',                      'GPT mini',                       TRUE,  FALSE)
 ON CONFLICT (openrouter_id) DO UPDATE
