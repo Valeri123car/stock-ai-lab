@@ -201,7 +201,7 @@ export default function NewExperimentPage() {
         <section className="exp__card">
           <h2>2. Obdobje in kapital</h2>
           {range && (
-            <p className="exp__muted">Podatki v bazi: {range.zacetek} – {range.konec}</p>
+            <p className="exp__muted exp__razpon">Podatki v bazi: {range.zacetek} – {range.konec}</p>
           )}
 
           <div className="exp__grid">

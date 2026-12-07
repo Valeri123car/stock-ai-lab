@@ -1,53 +1,83 @@
 .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--ozadje) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--crta);
+}
+.header__vsebina {
+  max-width: var(--sirina);
+  margin: 0 auto;
   padding: 12px 24px;
-  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 24px;
 }
 
-.header__nav { display: flex; align-items: center; gap: 20px; }
-.header__nav a { color: var(--text-h); text-decoration: none; }
-.header__nav a:hover { text-decoration: underline; }
-.header__logo { font-weight: 700; font-size: 1.2rem; color: inherit !important; }
+.header__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--crnilo);
+  text-decoration: none;
+}
+/* znak: črka, ki jo model vidi namesto tickerja */
+.header__znak {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--poudarek);
+  color: var(--na-poudarku);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.header__nav { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; }
+.header__povezava {
+  padding: 6px 12px;
+  border-radius: var(--polmer-majhen);
+  color: var(--tiho);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.header__povezava:hover { color: var(--crnilo); background: var(--povrsina-2); }
+.header__povezava--aktivna { color: var(--crnilo); background: var(--povrsina-2); font-weight: 600; }
 
 .header__auth { display: flex; align-items: center; gap: 10px; }
-.header__role { font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; background: #eef; color: #335; }
-.header__auth button {
-  padding: 6px 14px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text-h);
-  cursor: pointer;
-}
+.header__ime { color: var(--tiho); font-size: 0.9375rem; }
 
 /* prijava z e-pošto, edini način prijave (ADR 0011) */
 .prijava { position: relative; }
 .prijava__obrazec {
   position: absolute;
   right: 0;
-  top: calc(100% + 8px);
-  z-index: 20;
+  top: calc(100% + 10px);
+  z-index: 40;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: 260px;
-  padding: 14px;
-  text-align: left;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: var(--shadow);
+  gap: 12px;
+  width: 280px;
+  padding: 16px;
+  background: var(--povrsina);
+  border: 1px solid var(--crta);
+  border-radius: var(--polmer);
+  box-shadow: var(--senca);
 }
-.prijava__obrazec label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
-.prijava__obrazec input {
-  padding: 7px 9px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font-size: 0.95rem;
-  color: var(--text-h);
-  background: var(--bg);
+.prijava__obrazec label { display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; font-weight: 600; }
+.prijava__demo { color: var(--tiho); font-size: 0.8125rem; }
+.prijava__napaka { color: var(--padec); font-size: 0.875rem; }
+
+@media (max-width: 900px) {
+  .header__vsebina { flex-wrap: wrap; gap: 10px 16px; padding: 10px 16px; }
+  .header__nav { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; margin: 0 -8px; }
+  .header__nav::-webkit-scrollbar { display: none; }
+  .header__auth { margin-left: auto; }
+  .header__ime, .header__auth .oznaka { display: none; }
 }
-.prijava__demo { margin: 0; color: var(--text); font-size: 0.8rem; }
-.prijava__napaka { margin: 0; color: #b00020; font-size: 0.85rem; }

@@ -104,6 +104,7 @@ export default function ExperimentPage() {
 
       <section className="exp__card">
         <h2>Modeli</h2>
+        <div className="drsnik">
         <table className="exp__table">
           <thead>
             <tr>
@@ -141,6 +142,7 @@ export default function ExperimentPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </section>
 
       {napakaRezultatov?.id === exp.id && (

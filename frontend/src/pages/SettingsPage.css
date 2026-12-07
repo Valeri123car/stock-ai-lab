@@ -1,33 +1,25 @@
-.settings { max-width: 700px; margin: 0 auto; padding: 24px 16px; }
+.settings { width: 100%; max-width: 760px; margin: 0 auto; padding: 40px 24px 64px; }
+.settings > h1 { margin-bottom: 20px; }
 
 .settings__card {
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 16px 20px;
+  background: var(--povrsina);
+  border: 1px solid var(--crta);
+  border-radius: var(--polmer);
+  padding: 20px 24px;
 }
-.settings__card h2 { margin-top: 0; font-size: 1.1rem; }
+.settings__card h2 { margin: 0 0 12px; }
 
-.settings__help { color: #555; font-size: 0.9rem; }
-.settings__none { color: #888; }
+.settings__help { color: var(--tiho); font-size: 0.9375rem; margin-bottom: 8px; }
+.settings__none { color: var(--tiho); }
 
-.settings__form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.settings__form input {
-  flex: 1 1 260px;
-  padding: 8px 10px;
-  font-size: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+.settings__form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.settings__form input { flex: 1 1 260px; }
+.settings__form button[type='submit'] {
+  background: var(--poudarek);
+  border-color: var(--poudarek);
+  color: var(--na-poudarku);
 }
-.settings__form button {
-  padding: 8px 14px;
-  border: 1px solid #1f2937;
-  border-radius: 6px;
-  background: #1f2937;
-  color: #fff;
-  cursor: pointer;
-}
-.settings__form button:disabled { opacity: 0.5; cursor: default; }
-.settings__form .settings__danger { background: #fff; color: #b00020; border-color: #b00020; }
+.settings__form .settings__danger { color: var(--padec); border-color: var(--padec); background: var(--povrsina); }
 
-.settings__error { color: #b00020; }
-.settings__info { color: #1b7f3b; }
+.settings__error { color: var(--padec); margin-top: 8px; }
+.settings__info { color: var(--rast); margin-top: 8px; }

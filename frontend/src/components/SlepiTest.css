@@ -1,0 +1,41 @@
+.slepi {
+  margin: 0;
+  overflow-x: auto;
+  background: var(--povrsina);
+  border: 1px solid var(--crta);
+  border-radius: var(--polmer);
+  padding: 8px 20px 16px;
+  box-shadow: var(--senca);
+}
+.slepi__tabela td { vertical-align: middle; }
+.slepi__oznaka {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--poudarek);
+}
+.slepi__razkritje { display: inline-flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.slepi__ticker { font-weight: 750; letter-spacing: 0.03em; min-width: 3.2em; }
+.slepi__donos { font-weight: 600; }
+.slepi__donos--rast { color: var(--rast); }
+.slepi__donos--padec { color: var(--padec); }
+.slepi__ocena { color: var(--tiho); }
+.slepi__opis { color: var(--tiho); font-size: 0.875rem; margin-top: 10px; }
+
+/* edini samodejni gib na strani: razkritje imen, ki jih model ni poznal */
+@media (prefers-reduced-motion: no-preference) {
+  .slepi__razkritje { animation: slepi-razkrij 700ms ease-out both; animation-delay: var(--zamik, 400ms); }
+}
+@media (max-width: 480px) {
+  .slepi { padding: 4px 12px 12px; }
+  .slepi__tabela th, .slepi__tabela td { padding: 10px 6px; }
+  .slepi__oznaka { font-size: 1.05rem; }
+  .slepi__tabela th { white-space: normal; }
+  .slepi__razkritje { flex-wrap: wrap; gap: 0 8px; white-space: normal; }
+  .slepi__ticker { min-width: 0; flex-basis: 100%; }
+}
+
+@keyframes slepi-razkrij {
+  from { filter: blur(6px); opacity: 0.2; }
+  to { filter: none; opacity: 1; }
+}

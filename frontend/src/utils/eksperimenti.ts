@@ -15,6 +15,6 @@ const datum = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('
 /** Obdobje od odločitvenega datuma do konca vrednotenja. */
 export const obdobje = (od: string, doDatuma: string) => `${datum(od)} – ${datum(doDatuma)}`;
 
-/** Najboljši donos med končanimi zagoni z imenom modela; »–«, dokler noben zagon ni končan. */
-export const najboljsiText = (donos: number | null | undefined, model: string | null | undefined) =>
-  donos === null || donos === undefined ? '–' : `${odstotek(donos)} (${model ?? '?'})`;
+/** Najboljši donos med končanimi zagoni in model, ki ga je dosegel; null, dokler noben zagon ni končan. */
+export const najboljsi = (donos: number | null | undefined, model: string | null | undefined) =>
+  donos === null || donos === undefined ? null : { donos: odstotek(donos), model: model ?? '' };
