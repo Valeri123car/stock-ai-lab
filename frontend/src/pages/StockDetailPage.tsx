@@ -4,6 +4,9 @@ import ReactECharts from 'echarts-for-react';
 import { format, subYears } from 'date-fns';
 import { api } from '../api/client';
 import type { Price, Stock } from '../types/types';
+import { useTemnaTema } from '../hooks/useTemnaTema';
+import { odstotek } from '../utils/format';
+import { barveGrafa, zTemo } from '../utils/tema';
 import './StockDetailPage.css';
 
 type Period = '1L' | '5L' | 'VSE';
@@ -53,7 +56,8 @@ export default function StockDetailPage() {
     return ((last - first) / first) * 100;
   }, [prices]);
 
-  const option = useMemo(() => ({
+  const temna = useTemnaTema();
+  const option = useMemo(() => zTemo({
     grid: { left: 60, right: 20, top: 20, bottom: 60 },
     tooltip: {
       trigger: 'axis',
@@ -70,7 +74,7 @@ export default function StockDetailPage() {
       areaStyle: { opacity: 0.08 },
       data: prices.map(p => [p.datum, p.cena]),
     }],
-  }), [prices, stock]);
+  }, barveGrafa(temna)), [prices, stock, temna]);
 
   return (
     <main className="stock-detail">
@@ -81,13 +85,16 @@ export default function StockDetailPage() {
           <h1>{stock ? stock.ime : 'Instrument'}</h1>
           {stock && (
             <p className="stock-detail__meta">
-              {stock.ticker} · {stock.tip === 'DELNICA' ? 'Delnica' : 'Sklad'}
+              <span className="stock-detail__ticker">{stock.ticker}</span>
+              <span className={stock.tip === 'DELNICA' ? 'oznaka oznaka--poudarek' : 'oznaka oznaka--rast'}>
+                {stock.tip === 'DELNICA' ? 'Delnica' : 'Sklad'}
+              </span>
             </p>
           )}
         </div>
         {change !== null && (
           <div className={`stock-detail__change ${change >= 0 ? 'up' : 'down'}`}>
-            {change >= 0 ? '+' : ''}{change.toFixed(1)} %
+            {odstotek(Math.round(change * 10) / 10)}
           </div>
         )}
       </header>
@@ -96,6 +103,8 @@ export default function StockDetailPage() {
         {PERIODS.map(p => (
           <button
             key={p.key}
+            type="button"
+            aria-pressed={p.key === period}
             className={p.key === period ? 'active' : ''}
             onClick={() => setPeriod(p.key)}
           >
@@ -108,7 +117,9 @@ export default function StockDetailPage() {
       {loading && <p>Nalagam …</p>}
       {!loading && !error && prices.length === 0 && <p>Ni podatkov za izbrano obdobje.</p>}
       {!loading && !error && prices.length > 0 && (
-        <ReactECharts option={option} style={{ height: 420 }} notMerge />
+        <div className="kartica stock-detail__graf">
+          <ReactECharts option={option} style={{ height: 420 }} notMerge />
+        </div>
       )}
     </main>
   );

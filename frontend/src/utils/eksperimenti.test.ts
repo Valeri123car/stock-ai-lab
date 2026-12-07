@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STATUS, najboljsiText, obdobje } from './eksperimenti';
+import { STATUS, najboljsi, obdobje } from './eksperimenti';
 
 describe('STATUS', () => {
   it('ima slovensko oznako za vsak status', () => {
@@ -18,20 +18,20 @@ describe('obdobje', () => {
   });
 });
 
-describe('najboljsiText', () => {
-  it('pokaže donos s predznakom in model', () => {
-    expect(najboljsiText(44.43, 'Nemotron')).toBe('+44,43 % (Nemotron)');
+describe('najboljsi', () => {
+  it('vrne donos s predznakom in model', () => {
+    expect(najboljsi(44.43, 'Nemotron')).toEqual({ donos: '+44,43 %', model: 'Nemotron' });
   });
 
   it('negativen donos pokaže z minusom', () => {
-    expect(najboljsiText(-5, 'Gemma')).toBe('−5 % (Gemma)');
+    expect(najboljsi(-5, 'Gemma')?.donos).toBe('−5 %');
   });
 
-  it('brez končanega zagona vrne pomišljaj', () => {
-    expect(najboljsiText(null, null)).toBe('–');
+  it('brez končanega zagona vrne null', () => {
+    expect(najboljsi(null, null)).toBeNull();
   });
 
-  it('starejši backend brez polja (undefined) vrne pomišljaj, ne NaN', () => {
-    expect(najboljsiText(undefined, undefined)).toBe('–');
+  it('starejši backend brez polja (undefined) vrne null, ne NaN', () => {
+    expect(najboljsi(undefined, undefined)).toBeNull();
   });
 });

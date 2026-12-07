@@ -22,7 +22,7 @@ export default function PrijavaZEposto() {
 
   return (
     <div className="prijava">
-      <button type="button" aria-expanded={odprt} onClick={() => setOdprt(!odprt)}>
+      <button type="button" className="gumb--glavni" aria-expanded={odprt} onClick={() => setOdprt(!odprt)}>
         Prijava
       </button>
       {odprt && (
@@ -37,7 +37,7 @@ export default function PrijavaZEposto() {
           </label>
           <p className="prijava__demo">Demo račun: {DEMO_EMAIL} / {DEMO_GESLO}</p>
           {napaka && <p className="prijava__napaka" role="alert">{napaka}</p>}
-          <button type="submit" disabled={prijavljam}>{prijavljam ? 'Prijavljam …' : 'Prijava'}</button>
+          <button type="submit" className="gumb--glavni" disabled={prijavljam}>{prijavljam ? 'Prijavljam …' : 'Prijava'}</button>
         </form>
       )}
     </div>
