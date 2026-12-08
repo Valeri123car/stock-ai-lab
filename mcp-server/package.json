@@ -1,0 +1,25 @@
+{
+  "name": "stocklab-mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP strežnik, prek katerega kodirni agent uporablja StockLab API",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "test": "node --test",
+    "typecheck": "tsc",
+    "lint": "oxlint --deny-warnings src test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "oxlint": "^1.81.0",
+    "typescript": "~6.0.2"
+  }
+}

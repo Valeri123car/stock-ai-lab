@@ -71,7 +71,9 @@ Projekt je pripravljen za delo s kodirnim agentom **Claude Code**.
    ```
    Nato **ponovno zaženi VS Code**. MCP `playwright` uporablja Microsoft Edge in žetona ne potrebuje.
 4. Odpri korensko mapo projekta in zaženi Claude Code (v CLI: `claude`). Ob prvem zagonu potrdi zaupanje mapi in
-   oba MCP strežnika. Stanje povezave preveriš z `/mcp`.
+   MCP strežnike. Stanje povezave preveriš z `/mcp`.
+5. Za lasten MCP strežnik `stocklab` (agent uporablja aplikacijo prek API): `cd mcp-server && npm ci`, ustvari agentni
+   račun in nastavi okoljske spremenljivke po [mcp-server/README.md](mcp-server/README.md).
 
 Konfiguracija `playwright` v `.mcp.json` je za Windows (`cmd /c npx`, brskalnik Edge). Na Linuxu ali macOS datoteke
 ne spreminjaj, temveč dodaj lokalno nadomestitev:
@@ -86,7 +88,8 @@ ne spreminjaj, temveč dodaj lokalno nadomestitev:
 | [`.claude/skills/`](.claude/skills/) | `nov-api-endpoint`, `pisanje-testov` (s predlogo testa), `pisanje-adr` |
 | [`.claude/settings.json`](.claude/settings.json) | prepovedana branja in ukazi, potrditve, registracija hookov |
 | [`.claude/hooks/`](.claude/hooks/) | lint po urejanju, blokada nevarnih ukazov; testi: `node --test .claude/hooks/hooks.test.mjs` |
-| [`.mcp.json`](.mcp.json) | MCP strežnika `github` (samo branje) in `playwright` |
+| [`.mcp.json`](.mcp.json) | MCP strežniki `github` (samo branje), `playwright` in `stocklab` (naš, iz `mcp-server/`) |
+| [`mcp-server/`](mcp-server/README.md) | MCP strežnik za StockLab: 8 orodij, 2 vira, prijava z agentnim računom ([ADR 0012](docs/adr/0012-mcp-streznik-z-agentnim-racunom.md)) |
 | [`docs/specs/`](docs/specs/) | specifikacije funkcionalnosti: `spec.md`, `plan.md`, `tasks.md` |
 | [`docs/adr/`](docs/adr/README.md) | arhitekturne odločitve in predloga |
 | [`.env.example`](.env.example), [`frontend/.env.example`](frontend/.env.example) | predlogi okoljskih datotek brez skrivnosti |
@@ -135,6 +138,7 @@ stock-ai-lab/
 │   ├── raw/                         surove cene iz fetch_prices.py (NI v gitu)
 │   └── clean/                       očiščene cene in poročilo (NI v gitu)
 ├── scripts/                         Python skripte za uvoz podatkov
+├── mcp-server/                      MCP strežnik za kodirnega agenta (TypeScript, kliče API)
 ├── docs/                            dokumentacija, wireframes in ADR
 ├── AGENTS.md, .claude/, .mcp.json   priprava za kodirnega agenta
 ├── .env.example                     predloga za .env (v gitu)

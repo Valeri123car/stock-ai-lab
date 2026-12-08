@@ -13,6 +13,18 @@
       "type": "stdio",
       "command": "cmd",
       "args": ["/c", "npx", "-y", "@playwright/mcp@0.0.86", "--isolated", "--browser", "msedge"]
+    },
+    "stocklab": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["mcp-server/src/index.ts"],
+      "env": {
+        "STOCKLAB_API_URL": "${STOCKLAB_API_URL:-http://localhost:8080}",
+        "STOCKLAB_SUPABASE_URL": "${STOCKLAB_SUPABASE_URL}",
+        "STOCKLAB_SUPABASE_ANON_KEY": "${STOCKLAB_SUPABASE_ANON_KEY}",
+        "STOCKLAB_AGENT_EMAIL": "${STOCKLAB_AGENT_EMAIL}",
+        "STOCKLAB_AGENT_PASSWORD": "${STOCKLAB_AGENT_PASSWORD}"
+      }
     }
   }
 }
