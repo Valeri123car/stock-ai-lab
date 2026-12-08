@@ -30,6 +30,9 @@ Frontend (v mapi `frontend/`):
 | Testi s pokritostjo | `npm run coverage` |
 | Preverjanje tipov in gradnja | `npm run build` |
 
+MCP strežnik (v mapi `mcp-server/`): `npm ci`, `npm test`, `npm run typecheck`, `npm run lint`; zagon `npm start`
+(potrebuje okoljske spremenljivke iz `mcp-server/.env.example`).
+
 Hooki agenta (iz korena): `node --test .claude/hooks/hooks.test.mjs`.
 
 ## Pred oddajo spremembe (obvezno)
@@ -38,6 +41,7 @@ Preden narediš commit ali rečeš, da je delo končano, **sam poženi** in prev
 
 1. backend (če si spremenil `backend/`): `checkstyle:check` in teste,
 2. frontend (če si spremenil `frontend/`): `npm run lint`, `npm test`, `npm run build`.
+3. MCP strežnik (če si spremenil `mcp-server/`): `npm run lint`, `npm test`, `npm run typecheck`.
 
 Spremembo vmesnika preveri še v brskalniku (MCP `playwright`). Napako, ki jo najdeš med klikanjem, pred popravkom
 reproduciraj brez interakcije (vlečenje po grafu spremeni povečavo). Posnetkov zaslona ne puščaj v korenu repozitorija.
@@ -56,6 +60,7 @@ sicer javi neuporabljen uvoz.
 | `backend/src/test/java/` | JUnit 5, MockMvc, Mockito, AssertJ |
 | `frontend/src/` | `pages/`, `components/`, `hooks/`, `config/`, `api/client.ts`, `types/types.ts`, `utils/` |
 | `scripts/`, `data/tickers.csv` | uvoz cen (yfinance → CSV → baza) |
+| `mcp-server/` | MCP strežnik za agenta: orodja v `src/server.ts`, sheme v `src/sheme.ts`, kliče samo REST API |
 | `docs/` | dokumentacija, ADR, specifikacije |
 | `.github/workflows/ci-cd.yml` | CI/CD: lint, build, test, deploy |
 
@@ -129,5 +134,8 @@ Skrivnosti ne izpisuj in ne zapisuj v datoteke, ki so v gitu.
 ## Skilli in MCP
 
 - Skilli v `.claude/skills/`: `nov-api-endpoint`, `pisanje-testov`, `pisanje-adr`. Uporabi jih, ko naloga ustreza.
+- MCP `stocklab` (naš strežnik iz `mcp-server/`): uporabi ga, ko moraš v aplikaciji kaj preveriti z resničnimi
+  podatki (eksperimenti, rezultati, primerjava modelov). `run_experiment` porabi kredit OpenRouter: zaženi ga samo,
+  če uporabnik to izrecno zahteva. Novo orodje dobi shemo `zod`, opis in test v `mcp-server/test/server.test.ts`.
 - MCP strežniki v `.mcp.json`: `github` (issueji, PR-ji, zagoni CI; samo branje; žeton iz `GITHUB_PAT`)
   in `playwright` (preverjanje vmesnika v brskalniku).
