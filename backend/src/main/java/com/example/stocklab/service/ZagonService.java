@@ -7,6 +7,10 @@ import com.example.stocklab.repository.EksperimentRepository;
 import com.example.stocklab.repository.StockRepository;
 import com.example.stocklab.repository.ZagonRepository;
 import com.example.stocklab.service.OdgovorValidator.Sklep;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +20,10 @@ import java.util.Map;
 /** Kratke transakcije za spreminjanje stanja zagonov med izvedbo v ozadju (#64). */
 @Service
 public class ZagonService {
+
+    static final String RAZLOG_PONOVNI_ZAGON = "Prekinjeno ob ponovnem zagonu strežnika";
+
+    private static final Logger log = LoggerFactory.getLogger(ZagonService.class);
 
     /** Kar runner potrebuje o zagonu, brez lazy entitet izven transakcije. */
     public record ZagonInfo(Long id, String openrouterId, String model) {}
@@ -70,10 +78,27 @@ public class ZagonService {
      */
     @Transactional
     public void zakljuciEksperiment(Long eksperimentId, String razlogPrekinitve) {
-        Eksperiment e = eksperimentRepository.findById(eksperimentId).orElseThrow();
+        zakljuci(eksperimentRepository.findById(eksperimentId).orElseThrow(),
+                razlogPrekinitve != null ? razlogPrekinitve : "Izvedba je bila prekinjena");
+    }
+
+    /**
+     * Ob zagonu strežnika: izvedba poteka v ozadju v tem procesu, zato eksperiment, ki je še V_TEKU,
+     * nima več nikogar, ki bi ga dokončal. Zaključi ga, da ne ostane za vedno »v teku«.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    @Transactional
+    public void prekiniNedokoncane() {
+        for (Eksperiment e : eksperimentRepository.findByStatus(Status.V_TEKU)) {
+            zakljuci(e, RAZLOG_PONOVNI_ZAGON);
+            log.warn("Eksperiment {} je bil prekinjen ob ponovnem zagonu strežnika, status: {}", e.getId(), e.getStatus());
+        }
+    }
+
+    private static void zakljuci(Eksperiment e, String razlog) {
         for (Zagon z : e.getZagoni()) {
             if (z.getStatus() == Status.CAKA || z.getStatus() == Status.V_TEKU) {
-                z.neuspeh(razlogPrekinitve != null ? razlogPrekinitve : "Izvedba je bila prekinjena");
+                z.neuspeh(razlog);
             }
         }
         boolean uspel = e.getZagoni().stream().anyMatch(z -> z.getStatus() == Status.KONCANO);
