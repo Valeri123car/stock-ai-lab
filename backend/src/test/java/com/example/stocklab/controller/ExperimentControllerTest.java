@@ -3,6 +3,7 @@ package com.example.stocklab.controller;
 import com.example.stocklab.config.SecurityConfig;
 import com.example.stocklab.dto.ExperimentDto;
 import com.example.stocklab.dto.ExperimentSummaryDto;
+import com.example.stocklab.dto.PrimerjavaModelaDto;
 import com.example.stocklab.dto.RezultatiDto;
 import com.example.stocklab.service.ExperimentRunner;
 import com.example.stocklab.service.ExperimentService;
@@ -103,6 +104,30 @@ class ExperimentControllerTest {
     @Test
     void moji_brezZetona_vrne401() throws Exception {
         mvc.perform(get("/api/experiments")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void primerjavaModelov_brezZetona_vrne401() throws Exception {
+        mvc.perform(get("/api/experiments/model-comparison")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void primerjavaModelov_prijavljen_vrne200ZLestvico() throws Exception {
+        when(experimentService.primerjavaModelov(any())).thenReturn(List.of(
+                new PrimerjavaModelaDto(3, "Llama", 2, new BigDecimal("4.15"), new BigDecimal("62.50"), List.of(
+                        new PrimerjavaModelaDto.EksperimentModelaDto(6L, LocalDate.of(2020, 1, 2),
+                                LocalDate.of(2021, 1, 4), new BigDecimal("6.30"))))));
+
+        mvc.perform(get("/api/experiments/model-comparison").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].modelId").value(3))
+                .andExpect(jsonPath("$[0].model").value("Llama"))
+                .andExpect(jsonPath("$[0].steviloEksperimentov").value(2))
+                .andExpect(jsonPath("$[0].povprecniDonos").value(4.15))
+                .andExpect(jsonPath("$[0].povprecniDelezPravilnih").value(62.50))
+                .andExpect(jsonPath("$[0].eksperimenti[0].id").value(6))
+                .andExpect(jsonPath("$[0].eksperimenti[0].odlocitveniDatum").value("2020-01-02"))
+                .andExpect(jsonPath("$[0].eksperimenti[0].donos").value(6.30));
     }
 
     @Test

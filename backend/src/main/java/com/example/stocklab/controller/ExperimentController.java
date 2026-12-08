@@ -3,6 +3,7 @@ package com.example.stocklab.controller;
 import com.example.stocklab.dto.CreateExperimentRequest;
 import com.example.stocklab.dto.ExperimentDto;
 import com.example.stocklab.dto.ExperimentSummaryDto;
+import com.example.stocklab.dto.PrimerjavaModelaDto;
 import com.example.stocklab.dto.RezultatiDto;
 import com.example.stocklab.service.ExperimentRunner;
 import com.example.stocklab.service.ExperimentService;
@@ -40,6 +41,12 @@ public class ExperimentController {
     @GetMapping
     public List<ExperimentSummaryDto> moji(@AuthenticationPrincipal Jwt jwt) {
         return experimentService.moji(jwt);
+    }
+
+    /** Spec 004 (US-09): lestvica modelov čez vse eksperimente prijavljenega uporabnika. */
+    @GetMapping("/model-comparison")
+    public List<PrimerjavaModelaDto> primerjavaModelov(@AuthenticationPrincipal Jwt jwt) {
+        return experimentService.primerjavaModelov(jwt);
     }
 
     @GetMapping("/{id}")
