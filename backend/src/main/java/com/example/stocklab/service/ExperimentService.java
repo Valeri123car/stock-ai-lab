@@ -3,6 +3,7 @@ package com.example.stocklab.service;
 import com.example.stocklab.dto.CreateExperimentRequest;
 import com.example.stocklab.dto.ExperimentDto;
 import com.example.stocklab.dto.ExperimentSummaryDto;
+import com.example.stocklab.dto.PrimerjavaModelaDto;
 import com.example.stocklab.model.Eksperiment;
 import com.example.stocklab.model.LlmModel;
 import com.example.stocklab.model.Status;
@@ -13,6 +14,7 @@ import com.example.stocklab.repository.LlmModelRepository;
 import com.example.stocklab.repository.StockPriceRepository;
 import com.example.stocklab.repository.StockRepository;
 import com.example.stocklab.repository.UporabnikRepository;
+import com.example.stocklab.repository.ZagonRepository;
 import com.example.stocklab.service.ExperimentValidator.InstrumentInfo;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -38,19 +40,22 @@ public class ExperimentService {
     private final StockPriceRepository stockPriceRepository;
     private final LlmModelRepository llmModelRepository;
     private final StockService stockService;
+    private final ZagonRepository zagonRepository;
 
     public ExperimentService(EksperimentRepository eksperimentRepository,
                              UporabnikRepository uporabnikRepository,
                              StockRepository stockRepository,
                              StockPriceRepository stockPriceRepository,
                              LlmModelRepository llmModelRepository,
-                             StockService stockService) {
+                             StockService stockService,
+                             ZagonRepository zagonRepository) {
         this.eksperimentRepository = eksperimentRepository;
         this.uporabnikRepository = uporabnikRepository;
         this.stockRepository = stockRepository;
         this.stockPriceRepository = stockPriceRepository;
         this.llmModelRepository = llmModelRepository;
         this.stockService = stockService;
+        this.zagonRepository = zagonRepository;
     }
 
     /** #56: ustvari eksperiment s statusom CAKA in po en zagon za vsak izbran model. */
@@ -98,6 +103,18 @@ public class ExperimentService {
         return eksperimentRepository.findByUporabnikIdOrderByUstvarjenDesc(uporabnikId(jwt)).stream()
                 .map(ExperimentSummaryDto::from)
                 .toList();
+    }
+
+    /** Spec 004 (US-09): lestvica modelov čez vse končane zagone prijavljenega uporabnika. */
+    @Transactional(readOnly = true)
+    public List<PrimerjavaModelaDto> primerjavaModelov(Jwt jwt) {
+        List<PrimerjavaModelov.Zapis> zapisi = zagonRepository
+                .findByEksperimentUporabnikIdAndStatus(uporabnikId(jwt), Status.KONCANO).stream()
+                .map(z -> new PrimerjavaModelov.Zapis(z.getModel().getId(), z.getModel().getIme(),
+                        z.getEksperiment().getId(), z.getEksperiment().getOdlocitveniDatum(),
+                        z.getEksperiment().getKonecVrednotenja(), z.getStatus(), z.getDonos(), z.getDelezPravilnih()))
+                .toList();
+        return PrimerjavaModelov.lestvica(zapisi).stream().map(PrimerjavaModelaDto::from).toList();
     }
 
     /** Eksperiment prijavljenega uporabnika; tuj ali neobstoječ vrne 404. */
