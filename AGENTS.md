@@ -42,6 +42,12 @@ Preden narediš commit ali rečeš, da je delo končano, **sam poženi** in prev
 Spremembo vmesnika preveri še v brskalniku (MCP `playwright`). Napako, ki jo najdeš med klikanjem, pred popravkom
 reproduciraj brez interakcije (vlečenje po grafu spremeni povečavo). Posnetkov zaslona ne puščaj v korenu repozitorija.
 
+- Razvojni strežnik teče na `http://localhost:5173/` brez predpone `/stock-ai-lab/` (ta velja samo za GitHub Pages);
+  na napačni poti se izriše samo glava.
+- Prijava: demo račun je v obrazcu »Prijava« že predizpolnjen; lokalni backend (`local` profil) bere pravo bazo.
+- Posnetke shrani v `.playwright-mcp/` (je v `.gitignore`); MCP `playwright` drugam (npr. v začasno mapo) ne sme pisati.
+- Ko dodaš povezavo v glavo, preveri širino ~1024 px: navigacija se lahko prekriva z e-pošto (prelom v `Header.css`).
+
 Če kaj pade, popravi vzrok. Pravil linta, testov in preverjanj ne izklapljaj, da bi bil izpis zelen.
 
 Hook po urejanju preveri vsako vmesno stanje: uvoz in njegovo uporabo dodaj v istem urejanju (ali najprej uporabo),
@@ -130,4 +136,5 @@ Skrivnosti ne izpisuj in ne zapisuj v datoteke, ki so v gitu.
 
 - Skilli v `.claude/skills/`: `nov-api-endpoint`, `pisanje-testov`, `pisanje-adr`. Uporabi jih, ko naloga ustreza.
 - MCP strežniki v `.mcp.json`: `github` (issueji, PR-ji, zagoni CI; samo branje; žeton iz `GITHUB_PAT`)
-  in `playwright` (preverjanje vmesnika v brskalniku).
+  in `playwright` (preverjanje vmesnika v brskalniku). Če se `github` ne poveže (manjka ali napačen `GITHUB_PAT`),
+  uporabi `gh` z `--repo Valeri123car/stock-ai-lab`; to povej uporabniku, ne obhajaj z drugimi žetoni.
