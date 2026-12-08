@@ -7,6 +7,7 @@ import SettingsPage from './pages/SettingsPage';
 import NewExperimentPage from './pages/NewExperimentPage';
 import ExperimentPage from './pages/ExperimentPage';
 import ExperimentsPage from './pages/ExperimentsPage';
+import ModelsPage from './pages/ModelsPage';
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/eksperimenti" element={<ExperimentsPage />} />
           <Route path="/eksperimenti/nov" element={<NewExperimentPage />} />
           <Route path="/eksperimenti/:id" element={<ExperimentPage />} />
+          <Route path="/modeli" element={<ModelsPage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

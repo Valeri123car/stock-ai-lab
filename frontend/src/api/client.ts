@@ -8,6 +8,7 @@ import type {
   LlmModel,
   Me,
   Price,
+  PrimerjavaModela,
   Stock,
 } from '../types/types';
 
@@ -88,4 +89,5 @@ export const api = {
   experiment: (id: number) => request<Experiment>('GET', `/api/experiments/${id}`),
   runExperiment: (id: number) => request<Experiment>('POST', `/api/experiments/${id}/run`),
   experimentResults: (id: number) => request<ExperimentResults>('GET', `/api/experiments/${id}/results`),
+  modelComparison: () => request<PrimerjavaModela[]>('GET', '/api/experiments/model-comparison'),
 };

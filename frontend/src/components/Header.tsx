@@ -20,6 +20,7 @@ export default function Header() {
           <NavLink to="/" end className={povezava}>Instrumenti</NavLink>
           {session && <NavLink to="/eksperimenti" end className={povezava}>Eksperimenti</NavLink>}
           {session && <NavLink to="/eksperimenti/nov" className={povezava}>Nov eksperiment</NavLink>}
+          {session && <NavLink to="/modeli" className={povezava}>Modeli</NavLink>}
           {session && <NavLink to="/nastavitve" className={povezava}>Nastavitve</NavLink>}
         </nav>
 

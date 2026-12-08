@@ -110,3 +110,25 @@ export interface ExperimentSummary {
   najboljsiDonos: number | null;
   najboljsiModel: string | null;
 }
+
+/** Donos modela v enem eksperimentu (spec 004). */
+export interface EksperimentModela {
+  id: number;
+  odlocitveniDatum: string;
+  konecVrednotenja: string;
+  /** donos v % */
+  donos: number;
+}
+
+/** Vrstica lestvice modelov čez eksperimente uporabnika (spec 004, US-09). */
+export interface PrimerjavaModela {
+  modelId: number;
+  model: string;
+  steviloEksperimentov: number;
+  /** povprečni donos v % */
+  povprecniDonos: number;
+  /** povprečni delež pravilnih odločitev v %, null če ni izračunan */
+  povprecniDelezPravilnih: number | null;
+  /** najnovejši prvi */
+  eksperimenti: EksperimentModela[];
+}

@@ -1,0 +1,28 @@
+/* lestvica modelov (spec 004) */
+.modeli__vrstica { cursor: pointer; }
+.modeli__vrstica:hover td { background: var(--povrsina-2); }
+.modeli__preklop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.modeli__puscica { width: 1em; }
+.modeli__podrobno td { background: var(--povrsina-2); }
+.modeli__eksperimenti {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.modeli__eksperimenti li { display: flex; flex-wrap: wrap; gap: 16px; align-items: baseline; }
+.modeli__eksperimenti a { font-weight: 700; min-width: 3em; }
+.modeli__obdobje { white-space: nowrap; }
+.modeli__prazno { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
