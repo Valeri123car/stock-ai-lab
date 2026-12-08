@@ -40,10 +40,10 @@ v `SecurityConfig` ni potrebno). Dobesedna pot ima v Springu prednost pred `/{id
 | Datoteka | Naloga |
 |---|---|
 | `types/types.ts` | `PrimerjavaModela`, `EksperimentModela` |
-| `api/client.ts` | `getPrimerjavaModelov()` |
+| `api/client.ts` | `api.modelComparison()` (+ test v `client.test.ts`) |
 | `pages/ModelsPage.tsx`, `pages/Models.css` (nova) | lestvica, razpiranje vrstice (K4), prazno stanje in poziv k prijavi (K7) |
 | `App.tsx`, `components/Header.tsx` | pot `/modeli`, povezava »Modeli« za prijavljene |
-| `utils/format.ts` | obstoječe oblikovanje donosa s predznakom; po potrebi dopolnitev s testom |
+| `utils/modeli.ts` (+ test) | sklanjatev »eksperiment(a/i/ov)«, delež brez predznaka; donos s predznakom iz obstoječega `utils/format.ts` |
 
 ## Dokumentacija
 
