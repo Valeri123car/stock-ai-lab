@@ -111,6 +111,17 @@ describe('api client', () => {
     expect(res.zagoni).toEqual([]);
   });
 
+  it('lestvico modelov bere z GET /model-comparison', async () => {
+    fetchMock.mockResolvedValue(odgovor(200, [{ modelId: 3, model: 'Gemma', eksperimenti: [] }]));
+
+    const res = await api.modelComparison();
+
+    const url = fetchMock.mock.calls[0][0] as URL;
+    expect(url.toString()).toBe('http://api.test/api/experiments/model-comparison');
+    expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe('GET');
+    expect(res[0].model).toBe('Gemma');
+  });
+
   it('pri 204 vrne undefined', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
 

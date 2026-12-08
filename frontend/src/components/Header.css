@@ -74,7 +74,8 @@
 .prijava__demo { color: var(--tiho); font-size: 0.8125rem; }
 .prijava__napaka { color: var(--padec); font-size: 0.875rem; }
 
-@media (max-width: 900px) {
+/* 1100 px: s petimi povezavami se navigacija sicer pri ~1024 px prekriva z e-pošto */
+@media (max-width: 1100px) {
   .header__vsebina { flex-wrap: wrap; gap: 10px 16px; padding: 10px 16px; }
   .header__nav { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; margin: 0 -8px; }
   .header__nav::-webkit-scrollbar { display: none; }

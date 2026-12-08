@@ -17,7 +17,7 @@ Funkcionalnosti (F1–F15) so opisane v [02 – Funkcionalnosti in obseg](02-fun
 | US-06 | Odločitev in utemeljitev agenta | F7 | MVP | ✅ implementirano |
 | US-07 | Vrednotenje uspešnosti odločitev | F8 | MVP | ✅ implementirano |
 | US-08 | Rezultati eksperimenta | F9 | MVP | ✅ implementirano |
-| US-09 | Primerjava modelov | F9 | MVP | načrtovano |
+| US-09 | Primerjava modelov | F9 | MVP | ✅ implementirano |
 | US-10 | Primerjava z benchmark strategijami | F10 | razširitev | – |
 | US-11 | Javni katalog eksperimentov | F11 | razširitev | – |
 | US-13 | Upravljanje modelov in odobritev objave | F12 | razširitev | – |
@@ -147,7 +147,7 @@ Kot raziskovalec želim na enem mestu videti odločitve, utemeljitve in uspešno
 - Rezultate vidi samo avtor eksperimenta; utemeljitev in rezultatov ni mogoče urejati.
 - Svoje eksperimente najde na strani »Eksperimenti« z najboljšim donosom vsakega ([spec 003](specs/003-seznam-eksperimentov/spec.md)).
 
-## US-09 – Primerjava modelov
+## US-09 – Primerjava modelov ✅
 **Funkcionalnost:** F9 | **Vloga:** Raziskovalec
 
 Kot raziskovalec želim primerjati modele čez vse svoje eksperimente, da vidim, kateri se na splošno odloča najbolje.
@@ -155,7 +155,7 @@ Kot raziskovalec želim primerjati modele čez vse svoje eksperimente, da vidim,
 **Pogoji sprejemljivosti**
 - Lestvica za vsak model prikaže število eksperimentov, povprečni donos in povprečni delež pravilnih odločitev.
 - Upoštevani so samo uspešno zaključeni eksperimenti.
-- Klik na model prikaže seznam eksperimentov, v katerih je sodeloval.
+- Klik na model prikaže seznam eksperimentov, v katerih je sodeloval ([spec 004](specs/004-primerjava-modelov/spec.md)).
 
 ---
 
