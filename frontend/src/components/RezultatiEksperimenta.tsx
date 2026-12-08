@@ -4,11 +4,14 @@ import { Link } from 'react-router-dom';
 import type { ExperimentResults } from '../types/types';
 import { barva, odstotek } from '../utils/format';
 import { grafPortfeljev } from '../utils/rezultati';
+import { barveGrafa, zTemo } from '../utils/tema';
+import { useTemnaTema } from '../hooks/useTemnaTema';
 
 /** US-08: graf rasti portfeljev in odločitve vsakega modela z utemeljitvami. */
 export default function RezultatiEksperimenta({ rezultati }: { rezultati: ExperimentResults }) {
   const { zagoni, kapital } = rezultati;
-  const option = useMemo(() => grafPortfeljev(zagoni, kapital), [zagoni, kapital]);
+  const temna = useTemnaTema();
+  const option = useMemo(() => zTemo(grafPortfeljev(zagoni, kapital), barveGrafa(temna)), [zagoni, kapital, temna]);
 
   if (zagoni.length === 0) return null;
 
@@ -45,11 +48,11 @@ export default function RezultatiEksperimenta({ rezultati }: { rezultati: Experi
                       <td>
                         <Link to={`/stocks/${o.stockId}`}>{o.ticker}</Link>
                         <div className="exp__muted">{o.ime}</div>
-                        {o.oznaka && <div className="exp__muted">model je videl: {o.oznaka}</div>}
+                        {o.oznaka && <div className="exp__muted">model je videl <span className="exp__oznaka">{o.oznaka}</span></div>}
                       </td>
                       <td>
                         <span className={`exp__badge ${o.odlocitev === 'KUPI' ? 'exp__badge--buy' : 'exp__badge--skip'}`}>
-                          {o.odlocitev === 'KUPI' ? 'KUPI' : 'NE KUPI'}
+                          {o.odlocitev === 'KUPI' ? 'kupi' : 'ne kupi'}
                         </span>
                         {o.pravilna !== null && (
                           <div className={o.pravilna ? 'exp__up' : 'exp__down'}>

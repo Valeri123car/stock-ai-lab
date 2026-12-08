@@ -1,6 +1,7 @@
 /* seznam eksperimentov (spec 003) */
-.eksperimenti__tabela { font-size: 0.95rem; }
 .eksperimenti__vrstica { cursor: pointer; }
-.eksperimenti__vrstica:hover { background: var(--accent-bg); }
-.eksperimenti__prazno { text-align: center; }
-.eksperimenti__nov { font-weight: 600; }
+.eksperimenti__vrstica:hover td { background: var(--povrsina-2); }
+.eksperimenti__vrstica a { font-weight: 700; }
+.eksperimenti__prazno { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.eksperimenti__obdobje { white-space: nowrap; }
+.eksperimenti__vrstica td:first-child .exp__muted { white-space: nowrap; }

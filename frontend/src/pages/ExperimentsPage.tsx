@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../hooks/useAuth';
 import type { ExperimentSummary } from '../types/types';
-import { STATUS, najboljsiText, obdobje } from '../utils/eksperimenti';
+import { STATUS, najboljsi, obdobje } from '../utils/eksperimenti';
 import { barva, eur } from '../utils/format';
 import './Experiment.css';
 import './Experiments.css';
@@ -40,11 +40,12 @@ export default function ExperimentsPage() {
       {seznam?.length === 0 && (
         <section className="exp__card eksperimenti__prazno">
           <p>Še nimaš nobenega eksperimenta.</p>
-          <Link to="/eksperimenti/nov" className="eksperimenti__nov">Nov eksperiment</Link>
+          <Link to="/eksperimenti/nov" className="gumb gumb--glavni">Nov eksperiment</Link>
         </section>
       )}
       {seznam && seznam.length > 0 && (
         <section className="exp__card">
+          <div className="drsnik">
           <table className="exp__table eksperimenti__tabela">
             <thead>
               <tr>
@@ -57,23 +58,34 @@ export default function ExperimentsPage() {
               </tr>
             </thead>
             <tbody>
-              {seznam.map(e => (
-                <tr key={e.id} className="eksperimenti__vrstica" onClick={() => navigate(`/eksperimenti/${e.id}`)}>
-                  <td>
-                    <Link to={`/eksperimenti/${e.id}`} onClick={ev => ev.stopPropagation()}>#{e.id}</Link>
-                    <div className="exp__muted">{e.steviloInstrumentov} instrumentov</div>
-                  </td>
-                  <td>
-                    <span className={`exp__status exp__status--${e.status.toLowerCase()}`}>{STATUS[e.status]}</span>
-                  </td>
-                  <td>{obdobje(e.odlocitveniDatum, e.konecVrednotenja)}</td>
-                  <td className="exp__num">{eur(e.kapital)}</td>
-                  <td>{e.modeli.join(', ')}</td>
-                  <td className={barva(e.najboljsiDonos ?? null)}>{najboljsiText(e.najboljsiDonos, e.najboljsiModel)}</td>
-                </tr>
-              ))}
+              {seznam.map(e => {
+                const naj = najboljsi(e.najboljsiDonos, e.najboljsiModel);
+                return (
+                  <tr key={e.id} className="eksperimenti__vrstica" onClick={() => navigate(`/eksperimenti/${e.id}`)}>
+                    <td>
+                      <Link to={`/eksperimenti/${e.id}`} onClick={ev => ev.stopPropagation()}>#{e.id}</Link>
+                      <div className="exp__muted">{e.steviloInstrumentov} instrumentov</div>
+                    </td>
+                    <td>
+                      <span className={`exp__status exp__status--${e.status.toLowerCase()}`}>{STATUS[e.status]}</span>
+                    </td>
+                    <td className="eksperimenti__obdobje">{obdobje(e.odlocitveniDatum, e.konecVrednotenja)}</td>
+                    <td className="exp__num">{eur(e.kapital)}</td>
+                    <td>{e.modeli.join(', ')}</td>
+                    <td>
+                      {naj === null ? <span className="tiho">–</span> : (
+                        <>
+                          <span className={`stevilka ${barva(e.najboljsiDonos ?? null)}`}>{naj.donos}</span>
+                          <div className="exp__muted">{naj.model}</div>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
+          </div>
         </section>
       )}
     </main>

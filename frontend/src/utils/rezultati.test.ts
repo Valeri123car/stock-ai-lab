@@ -47,7 +47,11 @@ describe('grafPortfeljev', () => {
   });
 
   it('referenčna črta ima oznako znotraj grafa, da ni odrezana', () => {
-    expect(option.series[0].markLine?.label).toEqual({ formatter: 'kapital', position: 'insideEndTop' });
+    expect(option.series[0].markLine?.label).toMatchObject({ formatter: 'kapital', position: 'insideEndTop' });
+  });
+
+  it('oznaka referenčne črte nima obrobe, da je berljiva v temni temi', () => {
+    expect(option.series[0].markLine?.label).toMatchObject({ textBorderWidth: 0 });
   });
 
   it('os vrednosti je v slovenskem zapisu z evri', () => {

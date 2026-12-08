@@ -1,34 +1,31 @@
-.stock-detail { max-width: 1000px; margin: 0 auto; padding: 24px 16px; }
+.stock-detail { width: 100%; max-width: var(--sirina); margin: 0 auto; padding: 32px 24px 64px; }
 
-.stock-detail__back { color: #555; text-decoration: none; font-size: 0.9rem; }
-.stock-detail__back:hover { text-decoration: underline; }
+.stock-detail__back { color: var(--tiho); text-decoration: none; font-size: 0.9375rem; }
+.stock-detail__back:hover { color: var(--crnilo); text-decoration: underline; }
 
 .stock-detail__header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: 16px;
-  margin: 12px 0 16px;
+  flex-wrap: wrap;
+  margin: 16px 0 20px;
 }
-.stock-detail__header h1 { margin: 0; }
-.stock-detail__meta { margin: 4px 0 0; color: #666; }
+.stock-detail__meta { margin: 6px 0 0; color: var(--tiho); }
 
-.stock-detail__change { font-size: 1.4rem; font-weight: 600; }
-.stock-detail__change.up   { color: #1b7f3b; }
-.stock-detail__change.down { color: #b00020; }
+.stock-detail__change { font-size: 1.56rem; font-weight: 750; }
+.stock-detail__change.up { color: var(--rast); }
+.stock-detail__change.down { color: var(--padec); }
 
-.stock-detail__periods { display: flex; gap: 8px; margin-bottom: 12px; }
-.stock-detail__periods button {
-  padding: 6px 14px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: #fff;
-  cursor: pointer;
-}
+.stock-detail__periods { display: flex; gap: 6px; margin-bottom: 12px; }
+.stock-detail__periods button { padding: 6px 14px; }
 .stock-detail__periods button.active {
-  background: #1f2937;
-  border-color: #1f2937;
-  color: #fff;
+  background: var(--poudarek);
+  border-color: var(--poudarek);
+  color: var(--na-poudarku);
 }
 
-.stock-detail__error { color: #b00020; }
+.stock-detail__error { color: var(--padec); }
+.stock-detail__meta { display: flex; align-items: center; gap: 10px; }
+.stock-detail__ticker { font-weight: 750; letter-spacing: 0.04em; color: var(--crnilo); }
+.stock-detail__graf { padding: 12px 8px 4px; }

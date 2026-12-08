@@ -25,8 +25,8 @@ export function grafPortfeljev(zagoni: ZagonRezultat[], kapital: number) {
         ? {
             silent: true,
             symbol: 'none',
-            lineStyle: { type: 'dashed', color: '#999' },
-            label: { formatter: 'kapital', position: 'insideEndTop' },
+            lineStyle: { type: 'dashed', color: 'rgba(128, 138, 156, 0.9)' },
+            label: { formatter: 'kapital', position: 'insideEndTop', color: 'rgba(128, 138, 156, 1)', textBorderWidth: 0 },
             data: [{ yAxis: kapital }],
           }
         : undefined,
