@@ -75,7 +75,7 @@ jobs:
           name: agent-scan
           path: agent-scan.json
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 90
 
       - name: Neuspeh ob najdenih tveganjih
         if: steps.pregled.outputs.tveganja == '1'
