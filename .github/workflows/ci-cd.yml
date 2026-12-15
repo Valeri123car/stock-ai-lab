@@ -249,7 +249,7 @@ jobs:
             backend.log
             openrouter-mock.log
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 90
 
       - name: Komentar s posnetkom k PR
         if: failure() && steps.posnetki.outputs.artifact-url != ''
