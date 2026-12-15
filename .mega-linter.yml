@@ -54,7 +54,7 @@ COPYPASTE_JSCPD_CONFIG_FILE: .jscpd.json
 
 # ---------------------------------------------------------------- varnost
 # varnostna pravila za naš sklad + .semgrep/agentne-bliznjice.yml (prazen catch, not implemented, .only/.skip, @Disabled)
-# ob PR workflow nastavi SEMGREP_BASELINE_REF, zato Semgrep javi samo najdbe v spremenjeni kodi
+# ob PR workflow nastavi SEMGREP_BASELINE_COMMIT, zato Semgrep javi samo najdbe v spremenjeni kodi
 REPOSITORY_SEMGREP_RULESETS:
   - p/java
   - p/typescript

@@ -50,7 +50,7 @@ jobs:
         env:
           VALIDATE_ALL_CODEBASE: ${{ github.event_name == 'workflow_dispatch' }}
           # Semgrep ob PR javi samo najdbe, ki jih ni bilo v main
-          SEMGREP_BASELINE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+          SEMGREP_BASELINE_COMMIT: ${{ github.event.pull_request.base.sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Shrani poročila
@@ -62,4 +62,4 @@ jobs:
             megalinter-reports
             mega-linter.log
           include-hidden-files: true
-          retention-days: 14
+          retention-days: 90
