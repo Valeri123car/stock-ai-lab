@@ -23,15 +23,15 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven              # ~/.m2
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm                # ~/.npm
@@ -53,15 +53,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -95,13 +95,13 @@ jobs:
           cp dist/index.html dist/404.html
           touch dist/.nojekyll
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: backend-jar
           path: backend-dist/
           retention-days: 7
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: frontend-dist
           path: frontend/dist/
@@ -112,15 +112,15 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -140,7 +140,7 @@ jobs:
 
       - name: Shrani poročila o pokritosti
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage-reports
           path: |
@@ -148,6 +148,128 @@ jobs:
             frontend/coverage/
           if-no-files-found: warn
           retention-days: 14
+
+  # ---------------------------------------------------------------- e2e
+  # Playwright proti izoliranemu okolju (ADR 0013): Postgres s testnimi podatki, backend iz joba build,
+  # lažni OpenRouter. Prijava gre prek pravega Supabase z javnim demo računom.
+  e2e:
+    needs: [build]
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write    # komentar s posnetkom neuspelega testa
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: stocklab
+          POSTGRES_USER: stocklab
+          POSTGRES_PASSWORD: stocklab
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U stocklab"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: stocklab
+      PGPASSWORD: stocklab
+      PGDATABASE: stocklab
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Prenos backend JAR iz joba build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: backend-jar
+          path: backend-dist
+
+      - name: Frontend – namestitev odvisnosti in brskalnika
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Zagon lažnega OpenRouterja in backenda
+        run: |
+          # ključ za šifriranje OpenRouter ključev samo za to izolirano bazo (32 bajtov v base64)
+          APP_ENCRYPTION_KEY=$(openssl rand -base64 32)
+          export APP_ENCRYPTION_KEY
+          nohup node frontend/e2e/okolje/openrouter-mock.mjs > openrouter-mock.log 2>&1 &
+          nohup java -jar backend-dist/app.jar --openrouter.base-url=http://localhost:4010 > backend.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/api/actuator/health | grep -q '"status":"UP"'; then
+              echo "Backend je UP"; exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Backend se ni zagnal"; cat backend.log; exit 1
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/stocklab
+          DB_USER: stocklab
+          DB_PASSWORD: stocklab
+          CORS_ALLOWED_ORIGINS: http://localhost:4173
+
+      - name: Testni podatki (Flyway je ustvaril tabele ob zagonu backenda)
+        run: psql -v ON_ERROR_STOP=1 -f frontend/e2e/okolje/seed.sql
+
+      - name: Frontend – gradnja za E2E
+        working-directory: frontend
+        env:
+          VITE_API_URL: http://localhost:8080
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: npm run build
+
+      - name: E2E-testi (Playwright)
+        working-directory: frontend
+        run: npx playwright test
+
+      - name: Shrani posnetke neuspelih testov
+        id: posnetki
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: e2e-posnetki
+          path: |
+            frontend/test-results/
+            frontend/playwright-report/
+            backend.log
+            openrouter-mock.log
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Komentar s posnetkom k PR
+        if: failure() && steps.posnetki.outputs.artifact-url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.posnetki.outputs.artifact-url }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          VIDEI=$(find frontend/test-results -name '*.webm' 2>/dev/null | sed 's#^frontend/test-results/#- `#; s#$#`#')
+          {
+            echo "### ❌ E2E-testi so padli"
+            echo
+            echo "**Videoposnetki neuspelih testov:** [prenesi artefakt \`e2e-posnetki\`]($URL)"
+            echo
+            echo "${VIDEI:-_(posnetkov ni, test je padel pred odprtjem brskalnika)_}"
+            echo
+            echo "Zagon: $RUN"
+          } > komentar.md
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file komentar.md
 
   # ---------------------------------------------------------------- deploy
   deploy:
@@ -165,7 +287,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Prenos artefaktov iz joba build
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           path: artifacts
 
