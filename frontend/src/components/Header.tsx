@@ -27,7 +27,7 @@ export default function Header() {
         <div className="header__auth">
           {loading ? null : session ? (
             <>
-              <span className="header__ime">{ime}</span>
+              <span className="header__ime" title={ime ?? undefined}>{ime}</span>
               {me && (
                 <span className="oznaka oznaka--poudarek">
                   {me.vloga === 'ADMINISTRATOR' ? 'admin' : 'raziskovalec'}

@@ -26,3 +26,7 @@ dist-ssr
 .env
 # poročilo o pokritosti (vitest --coverage)
 coverage
+
+# Playwright (E2E)
+test-results
+playwright-report

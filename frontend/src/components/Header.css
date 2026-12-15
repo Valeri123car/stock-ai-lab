@@ -38,7 +38,7 @@
   font-weight: 800;
 }
 
-.header__nav { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; }
+.header__nav { display: flex; align-items: center; gap: 2px; flex: 1 0 auto; }
 .header__povezava {
   padding: 6px 12px;
   border-radius: var(--polmer-majhen);
@@ -50,8 +50,16 @@
 .header__povezava:hover { color: var(--crnilo); background: var(--povrsina-2); }
 .header__povezava--aktivna { color: var(--crnilo); background: var(--povrsina-2); font-weight: 600; }
 
-.header__auth { display: flex; align-items: center; gap: 10px; }
-.header__ime { color: var(--tiho); font-size: 0.9375rem; }
+/* navigacija se ne krči; ko zmanjka prostora, se skrajša e-pošta (prej je prekrila »Nastavitve«) */
+.header__auth { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0; }
+.header__ime {
+  color: var(--tiho);
+  font-size: 0.9375rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* prijava z e-pošto, edini način prijave (ADR 0011) */
 .prijava { position: relative; }
@@ -77,7 +85,7 @@
 /* 1100 px: s petimi povezavami se navigacija sicer pri ~1024 px prekriva z e-pošto */
 @media (max-width: 1100px) {
   .header__vsebina { flex-wrap: wrap; gap: 10px 16px; padding: 10px 16px; }
-  .header__nav { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; margin: 0 -8px; }
+  .header__nav { order: 3; flex: 1 1 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; margin: 0 -8px; }
   .header__nav::-webkit-scrollbar { display: none; }
   .header__auth { margin-left: auto; }
   .header__ime, .header__auth .oznaka { display: none; }
