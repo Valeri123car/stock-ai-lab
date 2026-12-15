@@ -139,7 +139,8 @@ Skrivnosti ne izpisuj in ne zapisuj v datoteke, ki so v gitu.
 
 ## Skilli in MCP
 
-- Skilli v `.claude/skills/`: `nov-api-endpoint`, `pisanje-testov`, `pisanje-adr`. Uporabi jih, ko naloga ustreza.
+- Skilli v `.claude/skills/`: `nov-api-endpoint`, `pisanje-testov`, `pisanje-adr`, `pregled-skladnosti`
+  (skladnost PR s spec in ADR). Uporabi jih, ko naloga ustreza.
 - MCP `stocklab` (naš strežnik iz `mcp-server/`): uporabi ga, ko moraš v aplikaciji kaj preveriti z resničnimi
   podatki (eksperimenti, rezultati, primerjava modelov). `run_experiment` porabi kredit OpenRouter: zaženi ga samo,
   če uporabnik to izrecno zahteva. Novo orodje dobi shemo `zod`, opis in test v `mcp-server/test/server.test.ts`.
