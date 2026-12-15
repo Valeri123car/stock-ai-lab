@@ -55,6 +55,10 @@ COPYPASTE_JSCPD_CONFIG_FILE: .jscpd.json
 # ---------------------------------------------------------------- varnost
 # varnostna pravila za naš sklad + .semgrep/agentne-bliznjice.yml (prazen catch, not implemented, .only/.skip, @Disabled)
 # ob PR workflow nastavi SEMGREP_BASELINE_COMMIT, zato Semgrep javi samo najdbe v spremenjeni kodi
+# baseline potrebuje git; v vsebniku MegaLinterja je repozitorij drugega lastnika, brez tega Semgrep tiho ne najde ničesar
+REPOSITORY_SEMGREP_PRE_COMMANDS:
+  - command: git config --global --add safe.directory /github/workspace
+    cwd: workspace
 REPOSITORY_SEMGREP_RULESETS:
   - p/java
   - p/typescript
