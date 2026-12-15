@@ -1,0 +1,10 @@
+# Semgrep (MegaLinter REPOSITORY_SEMGREP): nameščene odvisnosti, rezultati gradnje in poročila
+node_modules/
+dist/
+target/
+coverage/
+test-results/
+playwright-report/
+megalinter-reports/
+.playwright-mcp/
+data/

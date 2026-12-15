@@ -1,0 +1,73 @@
+# MegaLinter: analiza kode ob pull requestu v main (.github/workflows/mega-linter.yml).
+# Napaka katerega koli linterja podre preverjanje "megalinter", ki je obvezno za združitev v main.
+# Dokumentacija: https://megalinter.io/latest/config-file/
+
+APPLY_FIXES: none
+# ob PR samo spremenjene datoteke (workflow prepiše na true pri ročnem zagonu za pregled celotne kode)
+VALIDATE_ALL_CODEBASE: false
+PRINT_ALPACA: false
+SHOW_ELAPSED_TIME: true
+FILEIO_REPORTER: false
+GITHUB_COMMENT_REPORTER: true
+
+ENABLE_LINTERS:
+  # kakovost kode: backend (Java) in frontend/MCP strežnik (TypeScript)
+  - JAVA_CHECKSTYLE
+  - JAVA_PMD
+  - TYPESCRIPT_ES
+  # podvojena koda
+  - COPYPASTE_JSCPD
+  # varnost kode (in ciljna pravila za agentne bližnjice) ter ranljivosti v odvisnostih
+  - REPOSITORY_SEMGREP
+  - REPOSITORY_TRIVY
+
+# nameščene odvisnosti, generirana koda in rezultati gradnje
+ADDITIONAL_EXCLUDED_DIRECTORIES:
+  - node_modules
+  - dist
+  - target
+  - coverage
+  - test-results
+  - playwright-report
+  - .playwright-mcp
+  - megalinter-reports
+FILTER_REGEX_EXCLUDE: '(node_modules/|/dist/|/target/|/coverage/|megalinter-reports/|\.d\.ts$)'
+
+# ---------------------------------------------------------------- Java
+# isti Checkstyle kot v CI in hooku agenta
+JAVA_CHECKSTYLE_RULES_PATH: backend
+JAVA_CHECKSTYLE_CONFIG_FILE: checkstyle.xml
+# PMD: prazen catch, izgubljena sled izjeme, neuporabljeno, kompleksnost (.github/linters/java-pmd-ruleset.xml)
+JAVA_PMD_CONFIG_FILE: java-pmd-ruleset.xml
+
+# ---------------------------------------------------------------- TypeScript
+# ESLint iz slike MegaLinterja z eslint.config.mjs; samo spremenjene datoteke (.ts in .tsx)
+TYPESCRIPT_ES_CONFIG_FILE: eslint.config.mjs
+TYPESCRIPT_ES_RULES_PATH: .
+TYPESCRIPT_ES_CLI_LINT_MODE: list_of_files
+TYPESCRIPT_ES_FILE_EXTENSIONS: [".ts", ".tsx"]
+
+# ---------------------------------------------------------------- podvajanje
+# prag in izločene mape v .jscpd.json (nad 3 % podvojenih vrstic preverjanje pade)
+COPYPASTE_JSCPD_CONFIG_FILE: .jscpd.json
+
+# ---------------------------------------------------------------- varnost
+# varnostna pravila za naš sklad + .semgrep/agentne-bliznjice.yml (prazen catch, not implemented, .only/.skip, @Disabled)
+# ob PR workflow nastavi SEMGREP_BASELINE_REF, zato Semgrep javi samo najdbe v spremenjeni kodi
+REPOSITORY_SEMGREP_RULESETS:
+  - p/java
+  - p/typescript
+  - p/react
+  - p/owasp-top-ten
+  - p/secrets
+  - p/dockerfile
+  - p/github-actions
+  - p/python
+  - .semgrep/agentne-bliznjice.yml
+# znane ranljivosti v odvisnostih frontenda (package-lock.json), MCP strežnika in backenda (pom.xml)
+REPOSITORY_TRIVY_ARGUMENTS:
+  - --scanners
+  - vuln,secret,misconfig
+  - --severity
+  - HIGH,CRITICAL
+  - --ignore-unfixed
