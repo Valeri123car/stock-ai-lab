@@ -1,0 +1,113 @@
+# Ciljna pravila Semgrep za pogoste bližnjice pri razvoju z agenti (MegaLinter, REPOSITORY_SEMGREP).
+# Vsaka najdba je napaka: prazno lovljenje izjem, nedokončana implementacija, izločeni ali osamljeni testi.
+rules:
+  # ---------------------------------------------------------------- prazen catch / except: pass
+  - id: prazen-catch-ts
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Prazen catch skrije napako. Napako obravnavaj, zapiši ali jo posreduj naprej.
+    pattern-either:
+      - pattern: try { ... } catch ($E) { }
+      - pattern: try { ... } catch { }
+      - pattern: $P.catch(() => { })
+      - pattern: $P.catch(() => undefined)
+
+  - id: prazen-catch-java
+    languages: [java]
+    severity: ERROR
+    message: >-
+      Prazen catch skrije napako. Napako obravnavaj, zapiši ali jo posreduj naprej.
+    pattern: try { ... } catch ($T $E) { }
+
+  - id: except-pass-python
+    languages: [python]
+    severity: ERROR
+    message: >-
+      `except ...: pass` skrije napako. Napako obravnavaj ali zapiši.
+    pattern-either:
+      - pattern: |
+          try:
+              ...
+          except:
+              pass
+      - pattern: |
+          try:
+              ...
+          except $E:
+              pass
+      - pattern: |
+          try:
+              ...
+          except $E as $N:
+              pass
+
+  # ---------------------------------------------------------------- nedokončana implementacija
+  - id: nedokoncana-implementacija-ts
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Nedokončana implementacija (»not implemented« / TODO v izjemi). Funkcijo dokončaj ali je ne objavi.
+    pattern-either:
+      - pattern: throw new Error("=~/(not implemented|todo|unimplemented|ni implementirano)/i")
+      - pattern: throw new Error(`=~/(not implemented|todo|unimplemented|ni implementirano)/i`)
+
+  - id: nedokoncana-implementacija-java
+    languages: [java]
+    severity: ERROR
+    message: >-
+      Nedokončana implementacija (UnsupportedOperationException / »not implemented«). Metodo dokončaj.
+    pattern-either:
+      - pattern: throw new UnsupportedOperationException(...);
+      - pattern: throw new $EX("=~/(not implemented|todo|unimplemented|ni implementirano)/i");
+
+  - id: nedokoncana-implementacija-python
+    languages: [python]
+    severity: ERROR
+    message: >-
+      `NotImplementedError` pomeni nedokončano implementacijo. Funkcijo dokončaj.
+    pattern-either:
+      - pattern: raise NotImplementedError
+      - pattern: raise NotImplementedError(...)
+
+  # ---------------------------------------------------------------- izločeni ali osamljeni testi
+  - id: osamljen-ali-preskocen-test-ts
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      `.only` ali `.skip` v testu: ostali testi se ne izvedejo ali je ta pomotoma izločen. Odstrani ga.
+    paths:
+      include:
+        - "*.test.ts"
+        - "*.test.tsx"
+        - "*.spec.ts"
+        - "**/test/**"
+        - "**/e2e/**"
+    pattern-either:
+      - pattern: $T.only(...)
+      - pattern: $T.skip(...)
+      - pattern: $T.describe.only(...)
+      - pattern: $T.describe.skip(...)
+      - pattern: $T.todo(...)
+    metavariable-regex:
+      metavariable: $T
+      regex: ^(test|it|describe|suite)$
+
+  - id: izklopljen-test-java
+    languages: [java]
+    severity: ERROR
+    message: >-
+      `@Disabled` izloči test iz izvajanja. Test popravi ali ga izbriši.
+    pattern-either:
+      - pattern: |
+          @Disabled
+          $RET $M(...) { ... }
+      - pattern: |
+          @Disabled(...)
+          $RET $M(...) { ... }
+      - pattern: |
+          @Disabled
+          class $C { ... }
+      - pattern: |
+          @Disabled(...)
+          class $C { ... }

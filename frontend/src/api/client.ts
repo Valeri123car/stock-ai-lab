@@ -55,15 +55,9 @@ async function request<T>(
 
   if (!res.ok) {
     // backend vrne {"message": "...", "napake": {...}}
-    let message = `${res.status} ${res.statusText}`;
-    let napake: Record<string, string> = {};
-    try {
-      const data = await res.json();
-      if (data?.message) message = data.message;
-      if (data?.napake) napake = data.napake;
-    } catch {
-      // telo ni JSON
-    }
+    const data = await res.json().catch(() => null);   // telo ni JSON: ostane status
+    const message = data?.message || `${res.status} ${res.statusText}`;
+    const napake: Record<string, string> = data?.napake ?? {};
     throw new ApiError(res.status, message, napake);
   }
   return (res.status === 204 ? undefined : await res.json()) as T;
