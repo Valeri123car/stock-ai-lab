@@ -1,0 +1,84 @@
+name: Agent Scan
+
+# Varnostni pregled skillov in konfiguracije MCP s Snyk Agent Scan; samo ob PR, ki spremeni konfiguracijo agenta.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/SKILL.md'
+      - '.claude/skills/**'
+      - '.claude/agents/**'
+      - '.claude/settings.json'
+      - '.mcp.json'
+      - '.github/mcp.json'
+      - '.github/workflows/agent-scan.yml'
+      - '.github/scripts/agent_scan_porocilo.py'
+
+permissions: {}
+
+concurrency:
+  group: agent-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  agent-scan:
+    name: agent-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write    # komentar z rezultatom
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Snyk Agent Scan (skilli in MCP, brez zagona strežnikov)
+        id: pregled
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [ -z "$SNYK_TOKEN" ]; then
+            echo "::error::Manjka secret SNYK_TOKEN (Settings → Secrets and variables → Actions)"
+            exit 1
+          fi
+          # konkretne datoteke in mape: skilli projekta ter konfiguracije MCP, če obstajajo
+          CILJI=(.claude/skills)
+          for f in .mcp.json .github/mcp.json; do [ -f "$f" ] && CILJI+=("$f"); done
+          echo "Pregledujem: ${CILJI[*]}"
+          # Brez --ci in --dangerously-run-mcp-servers: soglasje za zagon vsakega strežnika MCP se iz praznega
+          # vhoda zavrne (X009), zato se koda iz PR (npr. "node mcp-server/...") nikoli ne izvede.
+          uvx --python 3.13 snyk-agent-scan@0.7.4 scan --json "${CILJI[@]}" < /dev/null > agent-scan.json
+          if python3 .github/scripts/agent_scan_porocilo.py agent-scan.json porocilo.md; then
+            echo "tveganja=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "tveganja=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Komentar z rezultatom k PR
+        if: always() && hashFiles('porocilo.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          echo "" >> porocilo.md
+          echo "Zagon: $RUN" >> porocilo.md
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file porocilo.md
+
+      - name: Shrani surovi rezultat
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: agent-scan
+          path: agent-scan.json
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Neuspeh ob najdenih tveganjih
+        if: steps.pregled.outputs.tveganja == '1'
+        run: |
+          echo "::error::Snyk Agent Scan je našel tveganja v konfiguraciji agenta (glej komentar k PR)"
+          exit 1
