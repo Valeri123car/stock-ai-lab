@@ -24,19 +24,19 @@ jobs:
       pull-requests: write
       statuses: write        # status po linterjih
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0     # za primerjavo z main (samo spremenjene datoteke)
           persist-credentials: false
 
       # Trivy za pom.xml potrebuje razrešene odvisnosti (BOM Spring Boot); brez predpomnilnika Maven Central
       # runnerjem GitHub vrača 429. Odvisnosti naložimo v mapo v delovnem prostoru, ki jo vidi tudi MegaLinter.
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .m2-trivy
           key: m2-trivy-${{ hashFiles('backend/pom.xml') }}
@@ -49,13 +49,11 @@ jobs:
         uses: oxsecurity/megalinter@f2fe8c1cba37091848df3e524066c8c23ef353ed # v10.2.0
         env:
           VALIDATE_ALL_CODEBASE: ${{ github.event_name == 'workflow_dispatch' }}
-          # Semgrep ob PR javi samo najdbe, ki jih ni bilo v main
-          SEMGREP_BASELINE_COMMIT: ${{ github.event.pull_request.base.sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Shrani poročila
         if: success() || failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: megalinter-reports
           path: |
