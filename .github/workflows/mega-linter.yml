@@ -29,6 +29,22 @@ jobs:
           fetch-depth: 0     # za primerjavo z main (samo spremenjene datoteke)
           persist-credentials: false
 
+      # Trivy za pom.xml potrebuje razrešene odvisnosti (BOM Spring Boot); brez predpomnilnika Maven Central
+      # runnerjem GitHub vrača 429. Odvisnosti naložimo v mapo v delovnem prostoru, ki jo vidi tudi MegaLinter.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/cache@v6
+        with:
+          path: .m2-trivy
+          key: m2-trivy-${{ hashFiles('backend/pom.xml') }}
+
+      - name: Maven odvisnosti za Trivy
+        working-directory: backend
+        run: ./mvnw -B -ntp -q dependency:go-offline "-Dmaven.repo.local=$GITHUB_WORKSPACE/.m2-trivy"
+
       - name: MegaLinter
         uses: oxsecurity/megalinter@f2fe8c1cba37091848df3e524066c8c23ef353ed # v10.2.0
         env:

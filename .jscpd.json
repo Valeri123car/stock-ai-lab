@@ -17,6 +17,7 @@
     "**/playwright-report/**",
     "**/megalinter-reports/**",
     "**/.playwright-mcp/**",
+    "**/.m2-trivy/**",
     "**/package-lock.json",
     "**/*.min.js",
     "**/*.d.ts",

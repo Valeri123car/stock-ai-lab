@@ -8,3 +8,4 @@ playwright-report/
 megalinter-reports/
 .playwright-mcp/
 data/
+.m2-trivy/

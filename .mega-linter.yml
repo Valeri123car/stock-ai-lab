@@ -31,7 +31,8 @@ ADDITIONAL_EXCLUDED_DIRECTORIES:
   - playwright-report
   - .playwright-mcp
   - megalinter-reports
-FILTER_REGEX_EXCLUDE: '(node_modules/|/dist/|/target/|/coverage/|megalinter-reports/|\.d\.ts$)'
+  - .m2-trivy
+FILTER_REGEX_EXCLUDE: '(node_modules/|/dist/|/target/|/coverage/|megalinter-reports/|\.m2-trivy/|\.d\.ts$)'
 
 # ---------------------------------------------------------------- Java
 # isti Checkstyle kot v CI in hooku agenta
@@ -65,7 +66,13 @@ REPOSITORY_SEMGREP_RULESETS:
   - p/python
   - .semgrep/agentne-bliznjice.yml
 # znane ranljivosti v odvisnostih frontenda (package-lock.json), MCP strežnika in backenda (pom.xml)
+# Maven odvisnosti je workflow naložil v .m2-trivy (sicer Maven Central vrne 429); Trivy jih bere iz ~/.m2
+REPOSITORY_TRIVY_PRE_COMMANDS:
+  - command: mkdir -p ~/.m2 && ln -sfn "$(pwd)/.m2-trivy" ~/.m2/repository
+    cwd: workspace
 REPOSITORY_TRIVY_ARGUMENTS:
+  - --skip-dirs
+  - .m2-trivy
   - --scanners
   - vuln,secret,misconfig
   - --severity
