@@ -55,15 +55,10 @@ export class StocklabApi {
       res = await this.poslji(metoda, url, telo, true);   // žeton je morda preklican: nova prijava
     }
     if (!res.ok) {
-      let sporocilo = `${res.status} ${res.statusText}`.trim();
-      let napake: Record<string, string> = {};
-      try {
-        const data = await res.json() as { message?: string; napake?: Record<string, string> };
-        if (data?.message) sporocilo = data.message;
-        if (data?.napake) napake = data.napake;
-      } catch {
-        // telo ni JSON
-      }
+      // telo ni JSON: ostane status
+      const data = await res.json().catch(() => null) as { message?: string; napake?: Record<string, string> } | null;
+      const sporocilo = data?.message || `${res.status} ${res.statusText}`.trim();
+      const napake = data?.napake ?? {};
       throw new ApiNapaka(res.status, sporocilo, napake);
     }
     return (res.status === 204 ? undefined : await res.json()) as T;
