@@ -29,6 +29,7 @@ Frontend (v mapi `frontend/`):
 | Testi | `npm test` |
 | Testi s pokritostjo | `npm run coverage` |
 | Preverjanje tipov in gradnja | `npm run build` |
+| E2E-testi (Playwright, ADR 0013) | v CI job `e2e`; lokalno `npx playwright test --list` (zagon potrebuje izolirano okolje) |
 
 MCP strežnik (v mapi `mcp-server/`): `npm ci`, `npm test`, `npm run typecheck`, `npm run lint`; zagon `npm start`
 (potrebuje okoljske spremenljivke iz `mcp-server/.env.example`).
