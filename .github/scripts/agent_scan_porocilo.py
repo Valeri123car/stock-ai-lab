@@ -1,9 +1,10 @@
 """Iz JSON izpisa Snyk Agent Scan naredi komentar za PR in odloči, ali preverjanje pade.
 
 Uporaba: python3 agent_scan_porocilo.py agent-scan.json porocilo.md
-Izhodna koda 1, če je med najdbami tveganje (koda E*, TF* ali resnost high/critical), sicer 0.
-Shema izpisa je pri orodju označena kot eksperimentalna, zato najdbe iščemo splošno: vsak slovar s poljem
-"code" in sporočilom.
+Izhodna koda 1, če je med najdbami tveganje (vsak element server_risks/skill_risks ali koda E*, TF*, resnost
+high/critical) ali če analiza ni uspela (npr. 429 dnevni limit Snyk), sicer 0. Neuspela analiza ni "brez tveganj".
+Shema izpisa je pri orodju označena kot eksperimentalna, zato najdbe iščemo tudi splošno (slovar s "code" in
+sporočilom).
 """
 import json
 import sys
@@ -32,6 +33,33 @@ def najdbe(vozlisce, pot):
             yield from najdbe(element, pot)
 
 
+def tveganja_scan(podatki):
+    """Elementi server_risks in skill_risks (shema snyk-agent-scan 0.7): vsak je tveganje."""
+    izhod = []
+    for odgovor in podatki.get("scan_path_responses") or [] if isinstance(podatki, dict) else []:
+        for kljuc in ("server_risks", "skill_risks"):
+            for r in odgovor.get(kljuc) or []:
+                if isinstance(r, dict):
+                    koda = str(r.get("code") or r.get("risk") or r.get("type") or kljuc)
+                    opis = r.get("message") or r.get("description") or r.get("title") or json.dumps(r)[:300]
+                    kje = r.get("name") or r.get("server") or r.get("skill") or odgovor.get("path", "?")
+                    izhod.append((f"{odgovor.get('path', '?')} › {kje}", koda, str(r.get("severity") or "").lower(),
+                                  str(opis)))
+                else:
+                    izhod.append((odgovor.get("path", "?"), kljuc, "", str(r)))
+    return izhod
+
+
+def napake_analize(podatki):
+    """Napake, zaradi katerih pregled ni bil narejen (razen zavrnjenega zagona strežnika MCP)."""
+    izhod = []
+    for odgovor in podatki.get("scan_path_responses") or [] if isinstance(podatki, dict) else []:
+        e = odgovor.get("error")
+        if isinstance(e, dict) and e.get("is_failure") and e.get("category") != "user_declined":
+            izhod.append((odgovor.get("path", "?"), e.get("category") or "napaka", str(e.get("message") or "")))
+    return izhod
+
+
 def je_tveganje(koda, resnost):
     return koda.startswith(("E", "TF")) or resnost in RESNE
 
@@ -56,17 +84,29 @@ def main():
     with open(sys.argv[1], encoding="utf-8") as f:
         podatki = json.load(f)
 
-    vse = [n for n in najdbe(podatki, []) if n[1] not in PREZRTE_KODE]
-    tveganja = [n for n in vse if je_tveganje(n[1], n[2])]
+    rizik = tveganja_scan(podatki)
+    vse = rizik + [n for n in najdbe(podatki, []) if n[1] not in PREZRTE_KODE and n not in rizik]
+    tveganja = rizik + [n for n in vse if n not in rizik and je_tveganje(n[1], n[2])]
+    napake = napake_analize(podatki)
 
-    izpis = ["### " + ("❌ Snyk Agent Scan: najdena tveganja" if tveganja else "✅ Snyk Agent Scan: brez tveganj"), ""]
+    if tveganja:
+        naslov = "❌ Snyk Agent Scan: najdena tveganja"
+    elif napake:
+        naslov = "❌ Snyk Agent Scan: pregled ni uspel (rezultat ni znan)"
+    else:
+        naslov = "✅ Snyk Agent Scan: brez tveganj"
+    izpis = ["### " + naslov, ""]
+    if napake:
+        izpis.append("Analiza ni bila narejena:")
+        izpis += [f"- `{pot}`: {kat}: {sporocilo}" for pot, kat, sporocilo in napake]
+        izpis.append("")
     izpis.append("Pregledane konfiguracije agenta (strežniki MCP se na PR ne zaženejo):")
     izpis += pregledano(podatki) or ["- (ni podatkov o pregledanih datotekah)"]
     izpis.append("")
     if vse:
         izpis += ["| Kje | Koda | Resnost | Opis |", "|---|---|---|---|"]
         for kje, koda, resnost, sporocilo in vse:
-            ikona = "❌" if je_tveganje(koda, resnost) else "⚠️"
+            ikona = "❌" if (kje, koda, resnost, sporocilo) in tveganja else "⚠️"
             opis = " ".join(sporocilo.split()).replace("|", "\\|")
             izpis.append(f"| {kje} | {ikona} `{koda}` | {resnost or '–'} | {opis} |")
     else:
@@ -75,7 +115,7 @@ def main():
     with open(sys.argv[2], "w", encoding="utf-8") as f:
         f.write("\n".join(izpis) + "\n")
     print("\n".join(izpis))
-    return 1 if tveganja else 0
+    return 1 if tveganja or napake else 0
 
 
 if __name__ == "__main__":
