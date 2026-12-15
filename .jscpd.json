@@ -1,0 +1,30 @@
+{
+  "threshold": 3,
+  "minTokens": 60,
+  "minLines": 8,
+  "absolute": true,
+  "gitignore": true,
+  "format": ["java", "typescript", "tsx", "javascript", "python", "css", "sql"],
+  "reporters": ["console", "markdown"],
+  "output": "megalinter-reports/copy-paste",
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/target/**",
+    "**/coverage/**",
+    "**/build/**",
+    "**/test-results/**",
+    "**/playwright-report/**",
+    "**/megalinter-reports/**",
+    "**/.playwright-mcp/**",
+    "**/.m2-trivy/**",
+    "**/package-lock.json",
+    "**/*.min.js",
+    "**/*.d.ts",
+    "**/mvnw",
+    "**/mvnw.cmd",
+    "**/.mvn/**",
+    "data/**",
+    "docs/**"
+  ]
+}
