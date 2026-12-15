@@ -87,6 +87,19 @@ class MeControllerTest {
     }
 
     @Test
+    void shraniKljuc_neveljaven_vrneSporociloZaUporabnika() throws Exception {
+        // frontend prikaže polje "message"; brez njega je uporabnik videl samo "400 " (našel E2E-test)
+        when(uporabnikService.shraniKljuc(any(), any()))
+                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "OpenRouter ključa ni sprejel"));
+
+        mvc.perform(put("/api/me/openrouter-key").with(jwt())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"kljuc\":\"napacen-kljuc\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("OpenRouter ključa ni sprejel"));
+    }
+
+    @Test
     void izbrisiKljuc_vrne200() throws Exception {
         when(uporabnikService.izbrisiKljuc(any())).thenReturn(me(false));
 
