@@ -50,7 +50,7 @@ jobs:
         env:
           VALIDATE_ALL_CODEBASE: ${{ github.event_name == 'workflow_dispatch' }}
           # Semgrep ob PR javi samo najdbe, ki jih ni bilo v main
-          # DEMO-DIAGNOSTIKA: brez baseline
+          SEMGREP_BASELINE_COMMIT: ${{ github.event.pull_request.base.sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Shrani poročila
