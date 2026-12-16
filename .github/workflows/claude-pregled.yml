@@ -167,7 +167,8 @@ jobs:
   merge-politika:
     name: merge-politika
     needs: pregled
-    if: needs.pregled.outputs.odlocitev == 'APPROVE'
+    # always(): ob odprtju PR je preklic-merge preskočen, GitHub pa brez tega preskoči tudi vse jobe za njim
+    if: always() && needs.pregled.result == 'success' && needs.pregled.outputs.odlocitev == 'APPROVE'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
