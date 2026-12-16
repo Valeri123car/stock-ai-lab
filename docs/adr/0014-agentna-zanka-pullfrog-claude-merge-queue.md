@@ -42,6 +42,15 @@ Potek (`.github/workflows/claude-pregled.yml`):
    samodejno → `gh pr merge --auto` (Merge Queue); sicer `needs-human` in komentar z razlogi.
 6. Merge Queue požene obvezna preverjanja (`lint`, `build`, `test`, `e2e`, `megalinter`) na `merge_group`.
 
+Varnost (koda PR je nezaupanja vredna):
+
+* Claude teče v delovni mapi `main`; koda PR je samo podatek (podmapa `pr/`, `pr.diff`). Hooki in MCP iz `.claude/`
+  ali `.mcp.json` v PR se zato ne naložijo. Claude ima samo `Read`, `Grep`, `Glob`, `gh pr view` in `gh issue view`.
+* Pravilo za merge je privzeto zavrnjeno: samodejno gredo samo spremembe v mapah z izvorno kodo, testi in
+  dokumentacijo; `SecurityConfig.java` in datoteke s skrivnostmi vedno potrdi človek.
+* Merge je pripet na pregledani commit (`--match-head-commit`); ob novem potisku job `preklic-merge` samodejni merge
+  izklopi, preden se pregled začne, in ob napaki ustavi pregled.
+
 V konzoli Pullfrog sta izklopljeni »Review PRs« (agent ne pregleduje sebe) in »Fix CI failures« (druga zanka brez
 omejitve poskusov; rdeč CI zavrne Claude).
 
