@@ -39,8 +39,11 @@ jobs:
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
-          path: .m2-trivy
-          key: m2-trivy-${{ hashFiles('backend/pom.xml') }}
+          # ~/.m2/wrapper: tudi Maven wrapper (apache-maven-*.zip) iz Maven Central sicer pade na HTTP 429
+          path: |
+            .m2-trivy
+            ~/.m2/wrapper
+          key: m2-trivy-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties') }}
 
       - name: Maven odvisnosti za Trivy
         working-directory: backend
