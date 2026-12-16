@@ -1,8 +1,10 @@
 """Iz JSON izpisa Snyk Agent Scan naredi komentar za PR in odloči, ali preverjanje pade.
 
 Uporaba: python3 agent_scan_porocilo.py agent-scan.json porocilo.md
-Izhodna koda 1, če je med najdbami tveganje (vsak element server_risks/skill_risks ali koda E*, TF*, resnost
-high/critical) ali če analiza ni uspela (npr. 429 dnevni limit Snyk), sicer 0. Neuspela analiza ni "brez tveganj".
+Izhodna koda 3, če je med najdbami tveganje (vsak element server_risks/skill_risks ali koda E*, TF*, resnost
+high/critical); 4, če tveganj ni, a analiza ni uspela (npr. 429 dnevni limit Snyk); sicer 0. Neuspela analiza ni
+"brez tveganj", zato tudi koda 4 pomeni neuspeh preverjanja. Kodi 3 in 4 se ne prekrivata s kodo 1, ki jo Python
+vrne ob nepričakovani izjemi v tej skripti.
 Shema izpisa je pri orodju označena kot eksperimentalna, zato najdbe iščemo tudi splošno (slovar s "code" in
 sporočilom).
 """
@@ -115,7 +117,9 @@ def main():
     with open(sys.argv[2], "w", encoding="utf-8") as f:
         f.write("\n".join(izpis) + "\n")
     print("\n".join(izpis))
-    return 1 if tveganja or napake else 0
+    if tveganja:
+        return 3
+    return 4 if napake else 0
 
 
 if __name__ == "__main__":
