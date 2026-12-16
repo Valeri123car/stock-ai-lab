@@ -39,14 +39,21 @@ export default function StockDetailPage() {
 
   // cene za izbrano obdobje
   useEffect(() => {
+    let preklicano = false;
     const years = PERIODS.find(p => p.key === period)?.years;
     const from = years ? format(subYears(new Date(), years), 'yyyy-MM-dd') : undefined;
 
     const k = `${stockId}:${period}`;
     api.prices(stockId, from)
-      .then(p => { setPrices(p); setError(null); })
-      .catch(e => setError(e.message))
-      .finally(() => setNalozenKljuc(k));
+      .then(p => {
+        if (preklicano) return;
+        setPrices(p);
+        setError(null);
+      })
+      .catch(e => { if (!preklicano) setError(e.message); })
+      .finally(() => { if (!preklicano) setNalozenKljuc(k); });
+
+    return () => { preklicano = true; };
   }, [stockId, period]);
 
   const change = useMemo(() => {
