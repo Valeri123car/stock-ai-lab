@@ -51,11 +51,10 @@ jobs:
           # Brez --ci in --dangerously-run-mcp-servers: soglasje za zagon vsakega strežnika MCP se iz praznega
           # vhoda zavrne (X009), zato se koda iz PR (npr. "node mcp-server/...") nikoli ne izvede.
           uvx --python 3.13 snyk-agent-scan@0.7.4 scan --json "${CILJI[@]}" < /dev/null > agent-scan.json
-          if python3 .github/scripts/agent_scan_porocilo.py agent-scan.json porocilo.md; then
-            echo "tveganja=0" >> "$GITHUB_OUTPUT"
-          else
-            echo "tveganja=1" >> "$GITHUB_OUTPUT"
-          fi
+          # 0 = brez tveganj, 3 = tveganja, 4 = analiza ni uspela (npr. dnevni limit Snyk), drugo = napaka skripte
+          izid=0
+          python3 .github/scripts/agent_scan_porocilo.py agent-scan.json porocilo.md || izid=$?
+          echo "izid=$izid" >> "$GITHUB_OUTPUT"
 
       - name: Komentar z rezultatom k PR
         if: always() && hashFiles('porocilo.md') != ''
@@ -77,8 +76,14 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
 
-      - name: Neuspeh ob najdenih tveganjih
-        if: steps.pregled.outputs.tveganja == '1'
+      - name: Neuspeh ob tveganjih ali neuspeli analizi
+        if: steps.pregled.outputs.izid != '0'
+        env:
+          IZID: ${{ steps.pregled.outputs.izid }}
         run: |
-          echo "::error::Snyk Agent Scan je našel tveganja v konfiguraciji agenta (glej komentar k PR)"
+          case "$IZID" in
+            3) echo "::error::Snyk Agent Scan je našel tveganja v konfiguraciji agenta (glej komentar k PR)" ;;
+            4) echo "::error::Snyk Agent Scan analize ni opravil (npr. dnevni limit), rezultat ni znan" ;;
+            *) echo "::error::Razčlenjevanje rezultata Snyk Agent Scan ni uspelo (izhodna koda $IZID)" ;;
+          esac
           exit 1
