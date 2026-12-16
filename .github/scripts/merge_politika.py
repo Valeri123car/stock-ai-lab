@@ -34,14 +34,19 @@ DOVOLJENE_MAPE = (
 DOVOLJENE_DATOTEKE = ("readme.md", "frontend/readme.md", "mcp-server/readme.md")
 
 # Tudi znotraj dovoljenih map ostanejo pri človeku (tabela »Brez izrecne potrditve uporabnika ne spreminjaj«
-# v AGENTS.md): varnostna pravila endpointov in morebitne datoteke okolja ali skrivnosti.
-VEDNO_CLOVEK = ("securityconfig.java", ".env*", "*.pem", "*.key", "*.p12", "id_rsa*", "id_ed25519*")
+# v AGENTS.md): navodila in nastavitve agentov, odvisnosti, konfiguracija gradnje in okolja, pravila kakovosti,
+# varnostna pravila endpointov in skrivnosti. Vzorec se primerja z vsakim segmentom poti (tudi ugnezdene kopije).
+VEDNO_CLOVEK = (
+    ".github", ".claude", ".mcp.json", "claude.md", "agents.md",
+    "package.json", "package-lock.json", "pom.xml", "requirements*.txt", "dockerfile*", "*.properties",
+    "checkstyle.xml", ".oxlintrc.json", ".semgrep*", ".mega-linter.yml",
+    "securityconfig.java", ".env*", "*.pem", "*.key", "*.p12", "id_rsa*", "id_ed25519*",
+)
 
 
 def obcutljiva(pot):
     pot = pot.lower()
-    ime = pot.rsplit("/", 1)[-1]
-    if any(fnmatch.fnmatch(ime, v) for v in VEDNO_CLOVEK):
+    if any(fnmatch.fnmatch(segment, v) for segment in pot.split("/") for v in VEDNO_CLOVEK):
         return True
     return not (pot in DOVOLJENE_DATOTEKE or pot.startswith(DOVOLJENE_MAPE))
 

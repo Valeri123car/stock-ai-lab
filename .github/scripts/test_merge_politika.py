@@ -97,6 +97,14 @@ class ObcutljivaTest(unittest.TestCase):
             "nova-mapa/skripta.sh",
             "FRONTEND/SRC/.ENV",
             "Backend/Dockerfile",
+            "frontend/src/CLAUDE.md",
+            "docs/AGENTS.md",
+            "frontend/src/.claude/settings.json",
+            "mcp-server/src/.mcp.json",
+            "scripts/requirements.txt",
+            "backend/src/test/resources/application-test.properties",
+            "mcp-server/test/package.json",
+            "docs/.github/workflows/x.yml",
         ):
             with self.subTest(pot=pot):
                 self.assertTrue(obcutljiva(pot))
