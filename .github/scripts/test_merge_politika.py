@@ -90,6 +90,13 @@ class ObcutljivaTest(unittest.TestCase):
             "CLAUDE.md",
             ".mega-linter.yml",
             ".semgrep/agentne-bliznjice.yml",
+            "backend/src/main/resources/db/migration/R__llm_modeli.sql",
+            "frontend/vite.config.ts",
+            "frontend/tsconfig.json",
+            "backend/mvnw",
+            "nova-mapa/skripta.sh",
+            "FRONTEND/SRC/.ENV",
+            "Backend/Dockerfile",
         ):
             with self.subTest(pot=pot):
                 self.assertTrue(obcutljiva(pot))
@@ -99,8 +106,10 @@ class ObcutljivaTest(unittest.TestCase):
             "frontend/src/pages/Domov.tsx",
             "frontend/src/utils/format.test.ts",
             "backend/src/main/java/com/example/stocklab/service/ZagonService.java",
-            "backend/src/main/resources/db/migration/R__llm_modeli.sql",
             "docs/05-uporabniske-zgodbe.md",
+            "frontend/e2e/prijava.spec.ts",
+            "mcp-server/src/server.ts",
+            "README.md",
         ):
             with self.subTest(pot=pot):
                 self.assertFalse(obcutljiva(pot))

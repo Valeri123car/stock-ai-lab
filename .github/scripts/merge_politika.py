@@ -6,8 +6,9 @@ Uporaba: python3 merge_politika.py pr.json VERDIKT
 Izpiše JSON {"odlocitev": "samodejno" | "clovek", "razlogi": [...]}.
 
 Pravilo je zaprto ob dvomu (fail closed): samodejno gre samo PR, ki ga je pregledovalec odobril, zapre vsaj en issue,
-vsi povezani issueji so tipa Bug ali Task z oznako size:small (brez size:large), PR nima oznake needs-human in ne
-spreminja občutljivih datotek. Vse ostalo (Feature, size:large, manjkajoči podatki) potrdi človek.
+vsi povezani issueji so tipa Bug ali Task z oznako size:small (brez size:large), PR nima oznake needs-human in
+spreminja samo izvorno kodo, teste in dokumentacijo (seznam dovoljenih map). Vse ostalo (Feature, size:large,
+manjkajoči podatki) potrdi človek.
 """
 import fnmatch
 import json
@@ -16,33 +17,33 @@ import sys
 DOVOLJENI_TIPI = {"Bug", "Task"}
 NAJVEC_DATOTEK = 100  # GraphQL vrne prvih 100; več datotek pomeni, da jih ne moremo vseh preveriti
 
-# Tabela »Brez izrecne potrditve uporabnika ne spreminjaj« iz AGENTS.md, dopolnjena z navodili agentom in
-# pravili kakovosti. Vzorci se primerjajo s celotno potjo in z imenom datoteke.
-OBCUTLJIVI_VZORCI = (
-    ".github/*",
-    "*/db/migration/V*.sql",
-    "application*.properties",
-    "Dockerfile",
-    ".env*",
-    "checkstyle.xml",
-    ".oxlintrc.json",
-    ".mega-linter.yml",
-    ".semgrep/*",
-    ".semgrepignore",
-    ".claude/*",
-    ".mcp.json",
-    "pom.xml",
-    "package.json",
-    "package-lock.json",
-    "SecurityConfig.java",
-    "AGENTS.md",
-    "CLAUDE.md",
+# Privzeto zavrnjeno (default deny): samodejno lahko gredo samo spremembe v mapah z izvorno kodo, testi in
+# dokumentacijo. Vse drugo (workflowi, konfiguracija gradnje in okolja, odvisnosti, migracije, navodila agentom,
+# pravila kakovosti, nove mape) potrdi človek. Primerjava ne loči velikih in malih črk.
+DOVOLJENE_MAPE = (
+    "frontend/src/",
+    "frontend/e2e/",
+    "frontend/public/",
+    "backend/src/main/java/",
+    "backend/src/test/",
+    "mcp-server/src/",
+    "mcp-server/test/",
+    "scripts/",
+    "docs/",
 )
+DOVOLJENE_DATOTEKE = ("readme.md", "frontend/readme.md", "mcp-server/readme.md")
+
+# Tudi znotraj dovoljenih map ostanejo pri človeku (tabela »Brez izrecne potrditve uporabnika ne spreminjaj«
+# v AGENTS.md): varnostna pravila endpointov in morebitne datoteke okolja ali skrivnosti.
+VEDNO_CLOVEK = ("securityconfig.java", ".env*", "*.pem", "*.key", "*.p12", "id_rsa*", "id_ed25519*")
 
 
 def obcutljiva(pot):
+    pot = pot.lower()
     ime = pot.rsplit("/", 1)[-1]
-    return any(fnmatch.fnmatch(pot, v) or fnmatch.fnmatch(ime, v) for v in OBCUTLJIVI_VZORCI)
+    if any(fnmatch.fnmatch(ime, v) for v in VEDNO_CLOVEK):
+        return True
+    return not (pot in DOVOLJENE_DATOTEKE or pot.startswith(DOVOLJENE_MAPE))
 
 
 def _imena(povezava):
@@ -77,7 +78,7 @@ def odloci(pr, verdikt):
         razlogi.append(f"PR spreminja več kot {NAJVEC_DATOTEK} datotek")
     for pot in sorted(v["path"] for v in (datoteke.get("nodes") or [])):
         if obcutljiva(pot):
-            razlogi.append(f"občutljiva datoteka: {pot}")
+            razlogi.append(f"datoteka zunaj dovoljenih map ali občutljiva: {pot}")
 
     return ("clovek" if razlogi else "samodejno"), razlogi
 
