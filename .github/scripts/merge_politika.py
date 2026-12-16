@@ -55,6 +55,26 @@ def _imena(povezava):
     return {v["name"] for v in ((povezava or {}).get("nodes") or [])}
 
 
+def _razvrstil_clovek(issue):
+    """Velikost in tip morata biti nazadnje nastavljena od človeka (User), ne od bota ali aplikacije.
+
+    Agent (Pullfrog) ima prek GitHub App pravico do issuejev; brez tega preverjanja bi lahko issue sam označil kot
+    size:small Bug in si tako omogočil samodejni merge.
+    """
+    dogodki = ((issue.get("timelineItems") or {}).get("nodes")) or []
+    velikost = [d for d in dogodki if d.get("__typename") in ("LabeledEvent", "UnlabeledEvent")
+                and ((d.get("label") or {}).get("name") or "").startswith("size:")]
+    tip = [d for d in dogodki if d.get("__typename", "").startswith("IssueType")]
+    if not velikost or not tip:
+        return False
+    for d in velikost:
+        oznaka = d.get("label") or {}
+        # oznaka, preimenovana ali spremenjena po dodelitvi, ni več tista, ki jo je dodelil človek (fail closed)
+        if not oznaka.get("updatedAt") or not d.get("createdAt") or oznaka["updatedAt"] > d["createdAt"]:
+            return False
+    return all((d.get("actor") or {}).get("__typename") == "User" for d in velikost + tip)
+
+
 def odloci(pr, verdikt):
     razlogi = []
 
@@ -77,6 +97,8 @@ def odloci(pr, verdikt):
             razlogi.append(f"issue #{st} ima oznako size:large")
         elif "size:small" not in oznake:
             razlogi.append(f"issue #{st} nima oznake size:small")
+        if not _razvrstil_clovek(issue):
+            razlogi.append(f"tipa in velikosti issueja #{st} ni (samo) nastavil človek")
 
     datoteke = pr.get("files") or {}
     if (datoteke.get("totalCount") or 0) > NAJVEC_DATOTEK:

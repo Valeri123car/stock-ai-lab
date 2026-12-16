@@ -39,7 +39,7 @@ Potek (`.github/workflows/claude-pregled.yml`):
    odda review. Na REQUEST_CHANGES Pullfrog sam popravi in potisne (»Address reviews«), kar pregled sproži znova.
 4. Ob tretji zavrnitvi workflow ne odda reviewa (ta bi agenta sprožil znova), ampak komentar in oznako `needs-human`.
 5. Job `merge-politika` za odobren PR presodi `.github/scripts/merge_politika.py` (vzet iz `main`, ne iz PR):
-   samodejno → `gh pr merge --auto` (Merge Queue); sicer `needs-human` in komentar z razlogi.
+   samodejno → `gh pr merge --auto` z žetonom GitHub App (Merge Queue); sicer `needs-human` in komentar z razlogi.
 6. Merge Queue požene obvezna preverjanja (`lint`, `build`, `test`, `e2e`, `megalinter`) na `merge_group`.
 
 Varnost (koda PR je nezaupanja vredna):
@@ -50,6 +50,15 @@ Varnost (koda PR je nezaupanja vredna):
   dokumentacijo; `SecurityConfig.java` in datoteke s skrivnostmi vedno potrdi človek.
 * Merge je pripet na pregledani commit (`--match-head-commit`); ob novem potisku job `preklic-merge` samodejni merge
   izklopi, preden se pregled začne, in ob napaki ustavi pregled.
+* Sprožilec je `pull_request_target`: definicija workflowa je vedno iz `main`, zato je agent v PR ne more spremeniti.
+* Skrivnosti zanke (`CLAUDE_CODE_OAUTH_TOKEN`, `ZANKA_APP_ID`, `ZANKA_APP_PRIVATE_KEY`) so v okolju `zanka`, omejenem
+  na vejo `main`. Skrivnosti repozitorija bi dobil tudi nov workflow, ki bi ga agent dodal v svoj PR; okolja ne.
+* Branje je omejeno na delovno mapo (`/proc`, `/tmp`, `~/.claude`, `.git` … prepovedani), izhod modela pa se pred
+  objavo skrajša in preveri za vzorce žetonov in ključev; ob zadetku se nič ne objavi (prompt injection v kodi PR).
+* Samodejno gre samo issue, ki mu je tip in velikost nastavil človek (dogodki na časovnici issueja, akter `User`):
+  agent ima prek aplikacije Pullfrog pravico do issuejev in bi si sicer lahko sam omogočil samodejni merge.
+* Ostane: odločitev APPROVE je odločitev modela; tveganje omejuje pravilo (samo majhen Bug/Task, ki ga je razvrstil
+  človek, samo izvorna koda) in Merge Queue z vsemi obveznimi preverjanji. Feature in `size:large` vedno potrdi človek.
 
 V konzoli Pullfrog sta izklopljeni »Review PRs« (agent ne pregleduje sebe) in »Fix CI failures« (druga zanka brez
 omejitve poskusov; rdeč CI zavrne Claude).
@@ -60,8 +69,9 @@ omejitve poskusov; rdeč CI zavrne Claude).
 * Dobro: pravilo je čista funkcija s testi (`test_merge_politika.py`).
 * Slabo: del nastavitev je zunaj repozitorija (konzola Pullfrog, zaščita veje), zato jih koda ne dokumentira sama.
 * Slabo: pregled porablja omejitve naročnine Claude; ob izčrpanju job pade in PR čaka na človeka.
-* Slabo: review in uvrstitev v vrsto opravi `GITHUB_TOKEN`; preveriti je treba, da GitHub zato ne izpusti
-  preverjanj na `merge_group` ali deploya po merge.
+* Slabo: samodejnega merge, ki ga vklopi `GITHUB_TOKEN`, GitHub ne uvrsti v Merge Queue (PR #27: dogodek
+  »auto-merge enabled« brez »added to merge queue«). Zato uvrstitev opravi GitHub App (`actions/create-github-app-token`),
+  ki je dodatna identiteta s ključem, ki ga je treba varovati in občasno zamenjati.
 
 ## Prednosti in slabosti alternativ
 
