@@ -67,6 +67,11 @@ def _razvrstil_clovek(issue):
     tip = [d for d in dogodki if d.get("__typename", "").startswith("IssueType")]
     if not velikost or not tip:
         return False
+    for d in velikost:
+        oznaka = d.get("label") or {}
+        # oznaka, preimenovana ali spremenjena po dodelitvi, ni več tista, ki jo je dodelil človek (fail closed)
+        if not oznaka.get("updatedAt") or not d.get("createdAt") or oznaka["updatedAt"] > d["createdAt"]:
+            return False
     return all((d.get("actor") or {}).get("__typename") == "User" for d in velikost + tip)
 
 

@@ -102,6 +102,8 @@ jobs:
         run: |
           git fetch --no-tags origin "$HEAD_SHA"
           git worktree add --detach pr "$HEAD_SHA"
+          # simbolna povezava v PR (npr. na /proc/self/environ) bi obšla omejitev branja
+          find pr -type l -print -delete
           git diff "$BASE_SHA...$HEAD_SHA" > pr.diff
           git diff --stat "$BASE_SHA...$HEAD_SHA"
 
@@ -140,6 +142,7 @@ jobs:
         if: steps.stanje.outputs.ustavljeno != 'true'
         env:
           REZULTAT: ${{ steps.claude.outputs.structured_output }}
+          PRAVI_ZETONI: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }} ${{ github.token }}
           ZAVRNITVE: ${{ steps.stanje.outputs.zavrnitve }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -155,8 +158,14 @@ jobs:
           SKRIVNOST = re.compile(r"sk-ant-|gh[pousr]_[A-Za-z0-9]{20}|github_pat_|-----BEGIN|eyJ[A-Za-z0-9_-]{20,}\.")
           r["povzetek"] = str(r.get("povzetek", ""))[:4000]
           r["zahteve"] = [str(z)[:1000] for z in (r.get("zahteve") or [])][:20]
-          if SKRIVNOST.search(r["povzetek"] + "\n".join(r["zahteve"])):
-              raise SystemExit("Izhod pregleda vsebuje vzorec skrivnosti; ne objavim ga")
+          import base64, unicodedata
+          besedilo = r["povzetek"] + "\n".join(r["zahteve"])
+          strnjeno = re.sub(r"[\s\u200b-\u200f\u2060\ufeff]", "", unicodedata.normalize("NFKC", besedilo))
+          # tudi primerjava s pravimi žetoni (dovolj je del), surovo, base64 in hex
+          deli = [z[i:i + 12] for z in os.environ.get("PRAVI_ZETONI", "").split() for i in range(max(len(z) - 11, 1))]
+          oblike = set(deli) | {base64.b64encode(d.encode()).decode()[:12] for d in deli} | {d.encode().hex()[:16] for d in deli}
+          if SKRIVNOST.search(strnjeno) or any(o and o.lower() in strnjeno.lower() for o in oblike):
+              raise SystemExit("Izhod pregleda vsebuje skrivnost ali njen vzorec; ne objavim ga")
           zavrnitve = int(os.environ["ZAVRNITVE"]) + (odl == "REQUEST_CHANGES")
           vrstice = [os.environ["OZNAKA"], f"### Claude pregled: {'✅ odobreno' if odl == 'APPROVE' else '❌ potrebni popravki'}",
                      "", r.get("povzetek", "")]
@@ -226,8 +235,8 @@ jobs:
                                                            ISSUE_TYPE_CHANGED_EVENT, ISSUE_TYPE_REMOVED_EVENT]) {
                         nodes {
                           __typename
-                          ... on LabeledEvent { label { name } actor { __typename login } }
-                          ... on UnlabeledEvent { label { name } actor { __typename login } }
+                          ... on LabeledEvent { createdAt label { name updatedAt } actor { __typename login } }
+                          ... on UnlabeledEvent { createdAt label { name updatedAt } actor { __typename login } }
                           ... on IssueTypeAddedEvent { actor { __typename login } }
                           ... on IssueTypeChangedEvent { actor { __typename login } }
                           ... on IssueTypeRemovedEvent { actor { __typename login } }

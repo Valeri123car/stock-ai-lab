@@ -5,7 +5,8 @@ from merge_politika import odloci, obcutljiva
 
 
 def dogodki(akter="User", oznake=("size:small",)):
-    return {"nodes": [{"__typename": "LabeledEvent", "label": {"name": o}, "actor": {"__typename": akter}}
+    return {"nodes": [{"__typename": "LabeledEvent", "createdAt": "2026-12-16T13:49:14Z",
+                       "label": {"name": o, "updatedAt": "2026-12-16T13:21:07Z"}, "actor": {"__typename": akter}}
                       for o in oznake] + [{"__typename": "IssueTypeAddedEvent", "actor": {"__typename": akter}}]}
 
 
@@ -65,6 +66,11 @@ class OdlociTest(unittest.TestCase):
     def test_odloci_tipZamenjalBot_clovek(self):
         i = issue(7, "Bug", ("size:small",))
         i["timelineItems"]["nodes"].append({"__typename": "IssueTypeChangedEvent", "actor": {"__typename": "Bot"}})
+        self.assertEqual(odloci(pr(issueji=[i]), "APPROVE")[0], "clovek")
+
+    def test_odloci_oznakaPreimenovanaPoDodelitvi_clovek(self):
+        i = issue(7, "Bug", ("size:small",))
+        i["timelineItems"]["nodes"][0]["label"]["updatedAt"] = "2026-12-16T14:00:00Z"
         self.assertEqual(odloci(pr(issueji=[i]), "APPROVE")[0], "clovek")
 
     def test_odloci_brezDogodkov_clovek(self):
