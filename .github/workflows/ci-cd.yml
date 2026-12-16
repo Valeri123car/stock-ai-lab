@@ -5,6 +5,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # Merge Queue (Loop engineering, ADR 0014): obvezna preverjanja se izvedejo še na združenem stanju vrste
+  merge_group:
 
 permissions:
   contents: read
@@ -154,7 +156,7 @@ jobs:
   # lažni OpenRouter. Prijava gre prek pravega Supabase z javnim demo računom.
   e2e:
     needs: [build]
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -252,7 +254,7 @@ jobs:
           retention-days: 90
 
       - name: Komentar s posnetkom k PR
-        if: failure() && steps.posnetki.outputs.artifact-url != ''
+        if: failure() && github.event_name == 'pull_request' && steps.posnetki.outputs.artifact-url != ''
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}

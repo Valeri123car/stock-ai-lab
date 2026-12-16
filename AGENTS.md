@@ -36,6 +36,8 @@ MCP strežnik (v mapi `mcp-server/`): `npm ci`, `npm test`, `npm run typecheck`,
 
 Hooki agenta (iz korena): `node --test .claude/hooks/hooks.test.mjs`.
 
+Pravilo za samodejni merge agentne zanke (ADR 0014, iz korena): `python -m unittest discover -s .github/scripts`.
+
 ## Pred oddajo spremembe (obvezno)
 
 Preden narediš commit ali rečeš, da je delo končano, **sam poženi** in preveri izpis:

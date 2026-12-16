@@ -5,6 +5,7 @@ name: MegaLinter
 on:
   pull_request:
     branches: [main]
+  merge_group:           # Merge Queue (ADR 0014): "megalinter" je obvezno preverjanje tudi v vrsti
   workflow_dispatch:     # ročni zagon pregleda celotno kodo
 
 permissions: {}

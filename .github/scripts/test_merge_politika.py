@@ -1,0 +1,110 @@
+"""Testi pravila za samodejni merge (ADR 0014). Zagon: python -m unittest discover -s .github/scripts"""
+import unittest
+
+from merge_politika import odloci, obcutljiva
+
+
+def pr(datoteke=("frontend/src/pages/Domov.tsx",), tip="Bug", oznake_issueja=("size:small",), oznake_pr=(),
+       issueji=None, skupaj=None):
+    if issueji is None:
+        issueji = [{"number": 7, "issueType": {"name": tip} if tip else None,
+                    "labels": {"nodes": [{"name": o} for o in oznake_issueja]}}]
+    return {
+        "labels": {"nodes": [{"name": o} for o in oznake_pr]},
+        "files": {"totalCount": len(datoteke) if skupaj is None else skupaj,
+                  "nodes": [{"path": d} for d in datoteke]},
+        "closingIssuesReferences": {"nodes": issueji},
+    }
+
+
+class OdlociTest(unittest.TestCase):
+    def test_odloci_bugSmallBrezObcutljivih_samodejno(self):
+        self.assertEqual(odloci(pr(), "APPROVE")[0], "samodejno")
+
+    def test_odloci_taskSmall_samodejno(self):
+        self.assertEqual(odloci(pr(tip="Task"), "APPROVE")[0], "samodejno")
+
+    def test_odloci_feature_clovek(self):
+        izid, razlogi = odloci(pr(tip="Feature"), "APPROVE")
+        self.assertEqual(izid, "clovek")
+        self.assertIn("Feature", " ".join(razlogi))
+
+    def test_odloci_sizeLarge_clovek(self):
+        self.assertEqual(odloci(pr(oznake_issueja=("size:large",)), "APPROVE")[0], "clovek")
+
+    def test_odloci_obeVelikosti_clovek(self):
+        self.assertEqual(odloci(pr(oznake_issueja=("size:small", "size:large")), "APPROVE")[0], "clovek")
+
+    def test_odloci_brezVelikosti_clovek(self):
+        self.assertEqual(odloci(pr(oznake_issueja=()), "APPROVE")[0], "clovek")
+
+    def test_odloci_brezTipa_clovek(self):
+        self.assertEqual(odloci(pr(tip=None), "APPROVE")[0], "clovek")
+
+    def test_odloci_brezPovezanegaIssueja_clovek(self):
+        self.assertEqual(odloci(pr(issueji=[]), "APPROVE")[0], "clovek")
+
+    def test_odloci_enIssueFeature_clovek(self):
+        issueji = [
+            {"number": 1, "issueType": {"name": "Bug"}, "labels": {"nodes": [{"name": "size:small"}]}},
+            {"number": 2, "issueType": {"name": "Feature"}, "labels": {"nodes": [{"name": "size:small"}]}},
+        ]
+        self.assertEqual(odloci(pr(issueji=issueji), "APPROVE")[0], "clovek")
+
+    def test_odloci_pregledZavrnil_clovek(self):
+        self.assertEqual(odloci(pr(), "REQUEST_CHANGES")[0], "clovek")
+
+    def test_odloci_oznakaNeedsHuman_clovek(self):
+        self.assertEqual(odloci(pr(oznake_pr=("needs-human",)), "APPROVE")[0], "clovek")
+
+    def test_odloci_obcutljivaDatoteka_clovek(self):
+        izid, razlogi = odloci(pr(datoteke=("README.md", "backend/pom.xml")), "APPROVE")
+        self.assertEqual(izid, "clovek")
+        self.assertIn("backend/pom.xml", " ".join(razlogi))
+
+    def test_odloci_prevecDatotekZaPregled_clovek(self):
+        self.assertEqual(odloci(pr(skupaj=150), "APPROVE")[0], "clovek")
+
+
+class ObcutljivaTest(unittest.TestCase):
+    def test_obcutljiva_seznamIzAgentsMd_true(self):
+        for pot in (
+            ".github/workflows/ci-cd.yml",
+            ".github/scripts/merge_politika.py",
+            "backend/src/main/resources/db/migration/V12__nekaj.sql",
+            "backend/src/main/resources/application.properties",
+            "backend/src/main/resources/application-local.properties",
+            "backend/Dockerfile",
+            ".env",
+            "mcp-server/.env.example",
+            "backend/checkstyle.xml",
+            "frontend/.oxlintrc.json",
+            ".claude/settings.json",
+            ".claude/hooks/lint-po-urejanju.mjs",
+            ".mcp.json",
+            "backend/pom.xml",
+            "frontend/package.json",
+            "frontend/package-lock.json",
+            "backend/src/main/java/com/example/stocklab/config/SecurityConfig.java",
+            "AGENTS.md",
+            "CLAUDE.md",
+            ".mega-linter.yml",
+            ".semgrep/agentne-bliznjice.yml",
+        ):
+            with self.subTest(pot=pot):
+                self.assertTrue(obcutljiva(pot))
+
+    def test_obcutljiva_navadnaKoda_false(self):
+        for pot in (
+            "frontend/src/pages/Domov.tsx",
+            "frontend/src/utils/format.test.ts",
+            "backend/src/main/java/com/example/stocklab/service/ZagonService.java",
+            "backend/src/main/resources/db/migration/R__llm_modeli.sql",
+            "docs/05-uporabniske-zgodbe.md",
+        ):
+            with self.subTest(pot=pot):
+                self.assertFalse(obcutljiva(pot))
+
+
+if __name__ == "__main__":
+    unittest.main()
