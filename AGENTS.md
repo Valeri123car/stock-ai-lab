@@ -105,8 +105,8 @@ uporabnika, razen če je izrecno rekel, da nadaljuj brez njega.
 
 - Delaj v veji (`feat/...`, `fix/...`, `docs/...`, `test/...`, `chore/...`), nikoli neposredno na `main`.
 - Commiti po [Conventional Commits](https://www.conventionalcommits.org/): `feat(api): rezultati eksperimenta`.
-- PR gre v `main` repozitorija `Valeri123car/stock-ai-lab`. Remote `upstream` je izvorni projekt: tja ne pošiljaj
-  ničesar. Pri `gh` vedno dodaj `--repo Valeri123car/stock-ai-lab`.
+- PR gre v `main` repozitorija `stock-ai-lab/stock-ai-lab`. Remote `upstream` je izvorni projekt: tja ne pošiljaj
+  ničesar. Pri `gh` vedno dodaj `--repo stock-ai-lab/stock-ai-lab`.
 - Cevovod (`lint`, `build`, `test`) mora biti zelen. PR pregleda in združi človek.
 
 ## Brez izrecne potrditve uporabnika ne spreminjaj
@@ -147,4 +147,4 @@ Skrivnosti ne izpisuj in ne zapisuj v datoteke, ki so v gitu.
   če uporabnik to izrecno zahteva. Novo orodje dobi shemo `zod`, opis in test v `mcp-server/test/server.test.ts`.
 - MCP strežniki v `.mcp.json`: `github` (issueji, PR-ji, zagoni CI; samo branje; žeton iz `GITHUB_PAT`)
   in `playwright` (preverjanje vmesnika v brskalniku). Če se `github` ne poveže (manjka ali napačen `GITHUB_PAT`),
-  uporabi `gh` z `--repo Valeri123car/stock-ai-lab`; to povej uporabniku, ne obhajaj z drugimi žetoni.
+  uporabi `gh` z `--repo stock-ai-lab/stock-ai-lab`; to povej uporabniku, ne obhajaj z drugimi žetoni.

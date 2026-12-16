@@ -1,8 +1,8 @@
 # StockLab
 
-[![CI/CD](https://github.com/Valeri123car/stock-ai-lab/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/Valeri123car/stock-ai-lab/actions/workflows/ci-cd.yml)
+[![CI/CD](https://github.com/stock-ai-lab/stock-ai-lab/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/stock-ai-lab/stock-ai-lab/actions/workflows/ci-cd.yml)
 
-**Nameščena aplikacija:** https://valeri123car.github.io/stock-ai-lab/ · API: https://stocklab-backend-latest.onrender.com/api/actuator/health
+**Nameščena aplikacija:** https://stock-ai-lab.github.io/stock-ai-lab/ · API: https://stocklab-backend-latest.onrender.com/api/actuator/health
 
 > Backend teče na brezplačnem Render planu, ki po 15 minutah nedejavnosti zaspi. Prvi zahtevek po premoru lahko traja do ~1 minute.
  
@@ -116,7 +116,7 @@ Odvisnosti se predpomnijo (`actions/setup-java` → `~/.m2`, `actions/setup-node
 | Repository variable | `FRONTEND_URL` | URL GitHub Pages (prikaz v okolju) |
 | Secret okolja `production` | `RENDER_DEPLOY_HOOK_URL` | deploy hook Render storitve |
 
-Na Renderju so nastavljene spremenljivke `DB_URL`, `DB_USER`, `DB_PASSWORD`, `APP_ENCRYPTION_KEY`, `SUPABASE_URL` in `CORS_ALLOWED_ORIGINS=https://valeri123car.github.io`.
+Na Renderju so nastavljene spremenljivke `DB_URL`, `DB_USER`, `DB_PASSWORD`, `APP_ENCRYPTION_KEY`, `SUPABASE_URL` in `CORS_ALLOWED_ORIGINS=https://stock-ai-lab.github.io`.
 
 Lokalno: `cd backend && .\mvnw.cmd checkstyle:check test "-Dtest=!StocklabApplicationTests"` ter `cd frontend && npm run lint && npm run coverage`.
 
@@ -201,7 +201,7 @@ Po namestitvi **zapri in ponovno odpri VS Code**, da terminal vidi nove programe
 V terminalu VS Code (v mapi, ki si jo ustvaril):
  
 ```powershell
-git clone https://github.com/Valeri123car/stock-ai-lab.git
+git clone https://github.com/stock-ai-lab/stock-ai-lab.git
 cd stock-ai-lab
 ```
  
