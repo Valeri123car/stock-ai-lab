@@ -132,6 +132,7 @@ jobs:
             Piši v slovenščini.
           claude_args: |
             --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh issue view:*)"
+            --disallowedTools "Read(//proc/**),Read(//sys/**),Read(//etc/**),Read(//tmp/**),Read(//root/**),Read(~/.claude/**),Read(~/.config/**),Read(//home/runner/work/_temp/**),Read(.git/**),Read(pr/.git)"
             --json-schema '{"type":"object","properties":{"odlocitev":{"type":"string","enum":["APPROVE","REQUEST_CHANGES"]},"povzetek":{"type":"string"},"zahteve":{"type":"array","items":{"type":"string"}}},"required":["odlocitev","povzetek","zahteve"]}'
 
       - name: Oddaja pregleda
@@ -144,10 +145,18 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os
+          import re
           r = json.loads(os.environ.get("REZULTAT") or "{}")
           odl = r.get("odlocitev")
           if odl not in ("APPROVE", "REQUEST_CHANGES"):
               raise SystemExit("Claude ni vrnil veljavne odločitve")
+          # Izhod modela gre v javni review. Koda PR bi lahko vsebovala prompt injection, ki skuša iz Claude izvleči
+          # skrivnost: ob vzorcu žetona ali ključa ne objavimo ničesar in job pade (fail closed). Dolžino omejimo.
+          SKRIVNOST = re.compile(r"sk-ant-|gh[pousr]_[A-Za-z0-9]{20}|github_pat_|-----BEGIN|eyJ[A-Za-z0-9_-]{20,}\.")
+          r["povzetek"] = str(r.get("povzetek", ""))[:4000]
+          r["zahteve"] = [str(z)[:1000] for z in (r.get("zahteve") or [])][:20]
+          if SKRIVNOST.search(r["povzetek"] + "\n".join(r["zahteve"])):
+              raise SystemExit("Izhod pregleda vsebuje vzorec skrivnosti; ne objavim ga")
           zavrnitve = int(os.environ["ZAVRNITVE"]) + (odl == "REQUEST_CHANGES")
           vrstice = [os.environ["OZNAKA"], f"### Claude pregled: {'✅ odobreno' if odl == 'APPROVE' else '❌ potrebni popravki'}",
                      "", r.get("povzetek", "")]
@@ -211,7 +220,20 @@ jobs:
                   labels(first: 20) { nodes { name } }
                   files(first: 100) { totalCount nodes { path } }
                   closingIssuesReferences(first: 10) {
-                    nodes { number issueType { name } labels(first: 20) { nodes { name } } }
+                    nodes {
+                      number issueType { name } labels(first: 20) { nodes { name } }
+                      timelineItems(last: 100, itemTypes: [LABELED_EVENT, UNLABELED_EVENT, ISSUE_TYPE_ADDED_EVENT,
+                                                           ISSUE_TYPE_CHANGED_EVENT, ISSUE_TYPE_REMOVED_EVENT]) {
+                        nodes {
+                          __typename
+                          ... on LabeledEvent { label { name } actor { __typename login } }
+                          ... on UnlabeledEvent { label { name } actor { __typename login } }
+                          ... on IssueTypeAddedEvent { actor { __typename login } }
+                          ... on IssueTypeChangedEvent { actor { __typename login } }
+                          ... on IssueTypeRemovedEvent { actor { __typename login } }
+                        }
+                      }
+                    }
                   }
                 }
               }

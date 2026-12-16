@@ -4,11 +4,20 @@ import unittest
 from merge_politika import odloci, obcutljiva
 
 
+def dogodki(akter="User", oznake=("size:small",)):
+    return {"nodes": [{"__typename": "LabeledEvent", "label": {"name": o}, "actor": {"__typename": akter}}
+                      for o in oznake] + [{"__typename": "IssueTypeAddedEvent", "actor": {"__typename": akter}}]}
+
+
+def issue(st, tip, oznake, akter="User"):
+    return {"number": st, "issueType": {"name": tip} if tip else None,
+            "labels": {"nodes": [{"name": o} for o in oznake]}, "timelineItems": dogodki(akter, oznake)}
+
+
 def pr(datoteke=("frontend/src/pages/Domov.tsx",), tip="Bug", oznake_issueja=("size:small",), oznake_pr=(),
        issueji=None, skupaj=None):
     if issueji is None:
-        issueji = [{"number": 7, "issueType": {"name": tip} if tip else None,
-                    "labels": {"nodes": [{"name": o} for o in oznake_issueja]}}]
+        issueji = [issue(7, tip, oznake_issueja)]
     return {
         "labels": {"nodes": [{"name": o} for o in oznake_pr]},
         "files": {"totalCount": len(datoteke) if skupaj is None else skupaj,
@@ -45,11 +54,23 @@ class OdlociTest(unittest.TestCase):
         self.assertEqual(odloci(pr(issueji=[]), "APPROVE")[0], "clovek")
 
     def test_odloci_enIssueFeature_clovek(self):
-        issueji = [
-            {"number": 1, "issueType": {"name": "Bug"}, "labels": {"nodes": [{"name": "size:small"}]}},
-            {"number": 2, "issueType": {"name": "Feature"}, "labels": {"nodes": [{"name": "size:small"}]}},
-        ]
+        issueji = [issue(1, "Bug", ("size:small",)), issue(2, "Feature", ("size:small",))]
         self.assertEqual(odloci(pr(issueji=issueji), "APPROVE")[0], "clovek")
+
+    def test_odloci_oznakoDalBot_clovek(self):
+        izid, razlogi = odloci(pr(issueji=[issue(7, "Bug", ("size:small",), akter="Bot")]), "APPROVE")
+        self.assertEqual(izid, "clovek")
+        self.assertIn("človek", " ".join(razlogi))
+
+    def test_odloci_tipZamenjalBot_clovek(self):
+        i = issue(7, "Bug", ("size:small",))
+        i["timelineItems"]["nodes"].append({"__typename": "IssueTypeChangedEvent", "actor": {"__typename": "Bot"}})
+        self.assertEqual(odloci(pr(issueji=[i]), "APPROVE")[0], "clovek")
+
+    def test_odloci_brezDogodkov_clovek(self):
+        i = issue(7, "Bug", ("size:small",))
+        i["timelineItems"] = {"nodes": []}
+        self.assertEqual(odloci(pr(issueji=[i]), "APPROVE")[0], "clovek")
 
     def test_odloci_pregledZavrnil_clovek(self):
         self.assertEqual(odloci(pr(), "REQUEST_CHANGES")[0], "clovek")

@@ -53,6 +53,12 @@ Varnost (koda PR je nezaupanja vredna):
 * Sprožilec je `pull_request_target`: definicija workflowa je vedno iz `main`, zato je agent v PR ne more spremeniti.
 * Skrivnosti zanke (`CLAUDE_CODE_OAUTH_TOKEN`, `ZANKA_APP_ID`, `ZANKA_APP_PRIVATE_KEY`) so v okolju `zanka`, omejenem
   na vejo `main`. Skrivnosti repozitorija bi dobil tudi nov workflow, ki bi ga agent dodal v svoj PR; okolja ne.
+* Branje je omejeno na delovno mapo (`/proc`, `/tmp`, `~/.claude`, `.git` … prepovedani), izhod modela pa se pred
+  objavo skrajša in preveri za vzorce žetonov in ključev; ob zadetku se nič ne objavi (prompt injection v kodi PR).
+* Samodejno gre samo issue, ki mu je tip in velikost nastavil človek (dogodki na časovnici issueja, akter `User`):
+  agent ima prek aplikacije Pullfrog pravico do issuejev in bi si sicer lahko sam omogočil samodejni merge.
+* Ostane: odločitev APPROVE je odločitev modela; tveganje omejuje pravilo (samo majhen Bug/Task, ki ga je razvrstil
+  človek, samo izvorna koda) in Merge Queue z vsemi obveznimi preverjanji. Feature in `size:large` vedno potrdi človek.
 
 V konzoli Pullfrog sta izklopljeni »Review PRs« (agent ne pregleduje sebe) in »Fix CI failures« (druga zanka brez
 omejitve poskusov; rdeč CI zavrne Claude).
