@@ -17,3 +17,4 @@ Predloga: [adr-template.md](adr-template.md) (oblika MADR).
 | [0011](0011-prijava-z-e-posto-za-testne-racune.md) | Prijava z e-pošto in geslom namesto Googla (demo račun) | sprejeto |
 | [0012](0012-mcp-streznik-z-agentnim-racunom.md) | MCP strežnik v TypeScriptu z ločenim agentnim računom | sprejeto |
 | [0013](0013-e2e-testi-s-playwright-v-izoliranem-okolju.md) | E2E-testi s Playwright v izoliranem okolju CI | sprejeto |
+| [0014](0014-agentna-zanka-pullfrog-claude-merge-queue.md) | Agentna zanka: Pullfrog piše, Claude pregleda, Merge Queue združi | sprejeto |
